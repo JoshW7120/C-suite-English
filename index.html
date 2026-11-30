@@ -129,10 +129,14 @@
             </button>
           </div>
           <div class="flex items-center space-x-1">
-            <select id="audio-speed-select" onchange="updateAudioSettings()" class="bg-slate-200 border border-slate-300 rounded px-1.5 py-1 text-[11px] font-semibold text-slate-900 focus:outline-none">
+            <select id="audio-speed-select" onchange="updateAudioSettings()" class="bg-slate-200 border border-slate-300 rounded px-1.5 py-1 text-[11px] font-semibold text-slate-900 focus:outline-none" title="Playback Speed">
               <option value="0.75">0.75x</option>
               <option value="0.95" selected>1.0x</option>
               <option value="1.15">1.15x</option>
+            </select>
+            <select id="audio-accent-select" onchange="updateAudioSettings()" class="bg-slate-200 border border-slate-300 rounded px-1.5 py-1 text-[11px] font-semibold text-slate-900 focus:outline-none" title="English Accent (TTS & Voice Recognition)">
+              <option value="en-GB" selected>UK</option>
+              <option value="en-US">US</option>
             </select>
           </div>
           <div class="hidden sm:flex items-center space-x-1">
@@ -223,6 +227,30 @@
           <p class="text-xs text-slate-700 leading-relaxed">
             Automotive & polymer supply chains (Zlín region), OEE production efficiency, Tier-1 audits, ISO QA, and tooling CAPEX.
           </p>
+        </div>
+      </div>
+
+      <!-- Quick Progress Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div onclick="switchTab('vocab')" class="cursor-pointer rounded-xl bg-slate-100 border border-slate-300 hover:border-teal-600 p-4 transition">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Track Word Bank</div>
+          <div class="mt-1 text-2xl font-bold text-slate-900" id="stat-mastered">0</div>
+          <div class="text-[11px] text-slate-600">Saved executive terms</div>
+        </div>
+        <div onclick="switchTab('reading')" class="cursor-pointer rounded-xl bg-slate-100 border border-slate-300 hover:border-teal-600 p-4 transition">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Briefings Practiced</div>
+          <div class="mt-1 text-2xl font-bold text-slate-900"><span id="stat-briefings-done">0</span><span class="text-sm font-medium text-slate-500"> / 10</span></div>
+          <div class="text-[11px] text-slate-600">In active sector track</div>
+        </div>
+        <div onclick="switchTab('vocab'); setVocabMode('quiz')" class="cursor-pointer rounded-xl bg-slate-100 border border-slate-300 hover:border-teal-600 p-4 transition">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Recall Best Score</div>
+          <div class="mt-1 text-2xl font-bold text-teal-700" id="stat-quiz-best">—</div>
+          <div class="text-[11px] text-slate-600">10-question sector quiz</div>
+        </div>
+        <div onclick="switchTab('custom')" class="cursor-pointer rounded-xl bg-slate-100 border border-slate-300 hover:border-teal-600 p-4 transition">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">My Scenarios</div>
+          <div class="mt-1 text-2xl font-bold text-slate-900" id="stat-custom-count">0</div>
+          <div class="text-[11px] text-slate-600">Custom drills saved</div>
         </div>
       </div>
 
@@ -392,83 +420,112 @@
 
       <!-- Flashcards View -->
       <div id="vocab-flashcards-subview" class="max-w-xl mx-auto space-y-4">
-        <div class="flex items-center justify-between text-xs text-slate-600 px-1">
-          <span>Card <span id="card-current-idx" class="font-bold text-slate-900">1</span> of <span id="card-total-idx" class="font-bold text-slate-900">10</span></span>
-          <span>Click card to flip</span>
-        </div>
-
-        <div class="card-flip w-full h-[330px] cursor-pointer" onclick="toggleCardFlip()">
-          <div id="flashcard-inner" class="card-inner relative w-full h-full rounded-2xl shadow-sm">
-            <div class="card-front absolute inset-0 w-full h-full rounded-2xl bg-slate-100 border border-slate-300 p-7 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold px-2.5 py-1 rounded bg-teal-500/15 text-teal-800" id="card-category">Omnichannel Retail</span>
-                <button type="button" onclick="event.stopPropagation(); speakCurrentCard();" class="p-2 rounded-lg bg-slate-200 hover:bg-teal-500/15 text-teal-700 transition" title="Listen">
-                  <i data-lucide="volume-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <div class="text-center my-auto">
-                <div class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight" id="card-phrase">Drive omnichannel synergies</div>
-                <div class="text-xs text-slate-600 mt-2 font-mono" id="card-phonetic">/draɪv ˈɒm.nɪˌtʃæn.əl ˈsɪn.ə.dʒiz/</div>
-              </div>
-
-              <div class="flex items-center justify-between text-xs text-slate-600 border-t border-slate-200 pt-3">
-                <span>Level: <strong class="text-slate-900" id="card-level">B2–C1</strong></span>
-                <span>Flip for Czech &rarr;</span>
-              </div>
-            </div>
-
-            <div class="card-back absolute inset-0 w-full h-full rounded-2xl bg-slate-100 border border-teal-600/40 p-7 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-xs font-semibold text-teal-700">Czech Meaning</span>
-                  <button type="button" onclick="event.stopPropagation(); speakCurrentCard();" class="p-1.5 rounded-lg bg-slate-200 text-teal-700">
-                    <i data-lucide="volume-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
-                <div class="text-lg font-bold text-slate-900 mb-3" id="card-czech">Vytěžit synergie z propojení e-shopu a kamenných prodejen</div>
-
-                <div class="p-2.5 rounded-lg bg-slate-200/80 border border-slate-300 mb-3 text-xs">
-                  <span class="font-semibold text-slate-800">Avoid:</span> 
-                  <span class="text-slate-700" id="card-trap">"Connect shops with internet store"</span>
-                </div>
-
-                <div class="text-xs text-slate-800 bg-teal-500/10 p-3 rounded-lg border border-teal-600/25">
-                  <span class="font-semibold text-teal-800 block mb-0.5">Example:</span>
-                  <span id="card-example" class="italic">"Our Click & Collect network in Datart stores enables us to drive omnichannel synergies."</span>
-                </div>
-              </div>
-
-              <div class="text-center text-xs text-slate-500 pt-2 border-t border-slate-200">
-                Click card to return to English
-              </div>
-            </div>
+        <div id="vocab-flashcard-empty" class="hidden rounded-2xl bg-slate-100 border border-dashed border-slate-300 p-8 text-center space-y-3">
+          <div class="text-sm font-bold text-slate-900">No flashcards in this track yet</div>
+          <p class="text-xs text-slate-600">Add your own executive phrase or restore the default sector deck.</p>
+          <div class="flex justify-center gap-2 pt-1">
+            <button onclick="setVocabMode('add')" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">+ Add Word</button>
+            <button onclick="resetCustomWordBank()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">Restore Default</button>
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <button onclick="handleCardNav(-1)" class="flex-1 py-2.5 px-4 rounded-lg bg-slate-100 hover:bg-slate-200/70 border border-slate-300 text-slate-800 font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            <span>Previous</span>
-          </button>
-          <button onclick="handleCardNav(1)" class="flex-1 py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
-            <span>Next</span>
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
+        <div id="vocab-flashcard-active" class="space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-600 px-1">
+            <span>Card <span id="card-current-idx" class="font-bold text-slate-900">1</span> of <span id="card-total-idx" class="font-bold text-slate-900">10</span></span>
+            <div class="flex items-center space-x-3">
+              <button type="button" onclick="editCurrentFlashcard()" class="text-teal-700 hover:underline font-medium">Edit</button>
+              <button type="button" onclick="deleteCurrentFlashcard()" class="text-rose-700 hover:underline font-medium">Delete</button>
+              <span class="hidden sm:inline text-slate-500">Click card to flip</span>
+            </div>
+          </div>
+
+          <div class="card-flip w-full h-[330px] cursor-pointer" onclick="toggleCardFlip()">
+            <div id="flashcard-inner" class="card-inner relative w-full h-full rounded-2xl shadow-sm">
+              <div class="card-front absolute inset-0 w-full h-full rounded-2xl bg-slate-100 border border-slate-300 p-7 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded bg-teal-500/15 text-teal-800" id="card-category">Omnichannel Retail</span>
+                  <button type="button" onclick="event.stopPropagation(); speakCurrentCard();" class="p-2 rounded-lg bg-slate-200 hover:bg-teal-500/15 text-teal-700 transition" title="Listen">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="text-center my-auto">
+                  <div class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight" id="card-phrase">Drive omnichannel synergies</div>
+                  <div class="text-xs text-slate-600 mt-2 font-mono" id="card-phonetic">/draɪv ˈɒm.nɪˌtʃæn.əl ˈsɪn.ə.dʒiz/</div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-600 border-t border-slate-200 pt-3">
+                  <span>Level: <strong class="text-slate-900" id="card-level">B2–C1</strong></span>
+                  <span>Flip for Czech &rarr;</span>
+                </div>
+              </div>
+
+              <div class="card-back absolute inset-0 w-full h-full rounded-2xl bg-slate-100 border border-teal-600/40 p-7 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-teal-700">Czech Meaning</span>
+                    <button type="button" onclick="event.stopPropagation(); speakCurrentCard();" class="p-1.5 rounded-lg bg-slate-200 text-teal-700">
+                      <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div class="text-lg font-bold text-slate-900 mb-3" id="card-czech">Vytěžit synergie z propojení e-shopu a kamenných prodejen</div>
+
+                  <div class="p-2.5 rounded-lg bg-slate-200/80 border border-slate-300 mb-3 text-xs">
+                    <span class="font-semibold text-slate-800">Avoid:</span> 
+                    <span class="text-slate-700" id="card-trap">"Connect shops with internet store"</span>
+                  </div>
+
+                  <div class="text-xs text-slate-800 bg-teal-500/10 p-3 rounded-lg border border-teal-600/25">
+                    <span class="font-semibold text-teal-800 block mb-0.5">Example:</span>
+                    <span id="card-example" class="italic">"Our Click & Collect network in Datart stores enables us to drive omnichannel synergies."</span>
+                  </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-500 pt-2 border-t border-slate-200">
+                  Click card to return to English
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="handleCardNav(-1)" class="flex-1 py-2.5 px-4 rounded-lg bg-slate-100 hover:bg-slate-200/70 border border-slate-300 text-slate-800 font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Previous</span>
+            </button>
+            <button onclick="handleCardNav(1)" class="flex-1 py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
+              <span>Next</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Recall Quiz -->
-      <div id="vocab-quiz-subview" class="hidden max-w-xl mx-auto">
-        <div class="bg-slate-100 border border-slate-300 p-6 rounded-2xl space-y-5 shadow-sm">
+      <div id="vocab-quiz-subview" class="hidden max-w-xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 border border-slate-300 rounded-xl p-2 text-xs">
+          <div class="flex items-center space-x-1">
+            <button id="quiz-src-track" onclick="setQuizSource('track')" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold transition">Track Scenarios (10)</button>
+            <button id="quiz-src-wordbank" onclick="setQuizSource('wordbank')" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200 font-medium transition">My Word Bank</button>
+          </div>
+          <button onclick="initQuizSession()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium flex items-center space-x-1 transition" title="Shuffle and restart quiz">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            <span>Shuffle</span>
+          </button>
+        </div>
+
+        <div id="quiz-active-panel" class="bg-slate-100 border border-slate-300 p-6 rounded-2xl space-y-5 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-600 border-b border-slate-200 pb-3">
-            <span class="font-semibold text-teal-700">Sector Recall Test</span>
-            <span>Question <span id="quiz-question-num" class="text-slate-900 font-bold">1</span>/3</span>
+            <span class="font-semibold text-teal-700" id="quiz-mode-label">Sector Recall Test</span>
+            <div class="flex items-center space-x-3">
+              <span>Score: <strong id="quiz-score" class="text-teal-700">0</strong></span>
+              <span>Question <span id="quiz-question-num" class="text-slate-900 font-bold">1</span>/<span id="quiz-question-total" class="text-slate-900 font-bold">10</span></span>
+            </div>
           </div>
 
           <div>
-            <div class="text-xs font-medium text-slate-600">Choose the most natural executive phrasing:</div>
-            <div class="text-base font-bold text-slate-900 mt-1" id="quiz-prompt">Jak nejlépe nahradit: "I don't agree with you at all"?</div>
+            <div class="text-xs font-medium text-slate-600" id="quiz-subtitle">Choose the most natural executive phrasing:</div>
+            <div class="text-base font-bold text-slate-900 mt-1" id="quiz-prompt">Loading question...</div>
           </div>
 
           <div class="space-y-2" id="quiz-options-container"></div>
@@ -476,8 +533,28 @@
 
           <div class="flex justify-end pt-1">
             <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition">
-              <span>Next Question</span>
+              <span id="quiz-next-label">Next Question</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-summary-panel" class="hidden bg-slate-100 border border-slate-300 p-7 rounded-2xl text-center space-y-4 shadow-sm">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-500/15 text-teal-700 mx-auto">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Recall Round Complete</h3>
+            <p class="text-xs text-slate-600 mt-1" id="quiz-summary-subtitle">Great work on your executive phrasing.</p>
+          </div>
+          <div class="text-3xl font-bold text-teal-700" id="quiz-final-score">0 / 10 (0%)</div>
+          <div class="flex justify-center gap-2 pt-2">
+            <button onclick="initQuizSession()" class="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Shuffle & Retake</span>
+            </button>
+            <button onclick="setVocabMode('flashcards')" class="px-4 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">
+              Review Flashcards
             </button>
           </div>
         </div>
@@ -493,13 +570,15 @@
         <div class="grid md:grid-cols-2 gap-3" id="vocab-terms-grid"></div>
       </div>
 
-      <!-- Add Custom Word / Phrase View -->
+      <!-- Add / Edit Custom Word / Phrase View -->
       <div id="vocab-add-subview" class="hidden max-w-xl mx-auto">
         <div class="bg-slate-100 border border-slate-300 rounded-2xl p-6 space-y-4 shadow-sm">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Add Your Own Word or Phrase</span>
+            <span id="vocab-form-heading" class="text-xs font-bold uppercase tracking-wider text-teal-700">Add Your Own Word or Phrase</span>
             <span class="text-[11px] text-slate-500">Saved to Flashcards & List</span>
           </div>
+
+          <input type="hidden" id="editing-word-id" value="">
 
           <div class="space-y-3 text-xs">
             <div>
@@ -532,10 +611,13 @@
           <div class="pt-2 flex flex-wrap gap-2">
             <button onclick="addUserCustomWord(true)" class="flex-1 py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
               <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
-              <span>Save & Practice in Flashcards</span>
+              <span id="vocab-save-primary-label">Save & Practice in Flashcards</span>
             </button>
-            <button onclick="addUserCustomWord(false)" class="py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold text-xs transition">
+            <button id="vocab-save-secondary-btn" onclick="addUserCustomWord(false)" class="py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold text-xs transition">
               Save & Add Another
+            </button>
+            <button id="vocab-cancel-edit-btn" onclick="cancelWordEdit()" class="hidden py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs transition">
+              Cancel Edit
             </button>
           </div>
         </div>
@@ -819,9 +901,11 @@
         <!-- Builder Form -->
         <div class="lg:col-span-6 bg-slate-100 border border-slate-300 rounded-2xl p-6 space-y-4 shadow-sm">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Create New Custom Drill</span>
+            <span id="custom-form-heading" class="text-xs font-bold uppercase tracking-wider text-teal-700">Create New Custom Drill</span>
             <span class="text-[11px] text-slate-500">Adds to Simulator + Prompter</span>
           </div>
+
+          <input type="hidden" id="editing-scenario-id" value="">
 
           <div class="space-y-3 text-xs">
             <div>
@@ -864,10 +948,13 @@
           <div class="pt-2 flex flex-wrap gap-2">
             <button onclick="saveCustomScenario(true)" class="flex-1 py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center justify-center space-x-1.5 transition">
               <i data-lucide="play" class="w-3.5 h-3.5"></i>
-              <span>Save & Practice Now</span>
+              <span id="custom-save-primary-label">Save & Practice Now</span>
             </button>
-            <button onclick="saveCustomScenario(false)" class="py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold text-xs transition">
+            <button id="custom-save-secondary-btn" onclick="saveCustomScenario(false)" class="py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold text-xs transition">
               Save to List
+            </button>
+            <button id="custom-cancel-edit-btn" onclick="cancelCustomScenarioEdit()" class="hidden py-2.5 px-4 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs transition">
+              Cancel Edit
             </button>
           </div>
         </div>
@@ -900,32 +987,68 @@
   </footer>
 
   <!-- Corporate Demo Inquiry Modal -->
-  <div id="demo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-slate-100 border border-slate-300 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+  <div id="demo-modal" onclick="if(event.target === this) closeDemoInquiryModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-100 border border-slate-300 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl my-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h3 class="text-base font-bold text-slate-900">Request Custom Corporate Edition</h3>
-        <button onclick="closeDemoInquiryModal()" class="text-slate-500 hover:text-slate-900"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="closeDemoInquiryModal()" class="text-slate-500 hover:text-slate-900" aria-label="Close modal"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <p class="text-xs text-slate-700 leading-relaxed">
-        We tailor ExecuSpeak with your company's real product lines, vendor negotiations, and live small-group workshops for Czech & Slovak management teams.
+        We tailor ExecuSpeak with your company's real product lines, vendor negotiations, and live small-group workshops for Czech &amp; Slovak management teams.
       </p>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Your Name & Role</label>
-          <input type="text" id="demo-name" placeholder="e.g., Jana Nováková, HR Director" class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600">
+
+      <!-- Direct Calendar Booking CTA (auto-shown when APP_CONFIG.bookingUrl is configured) -->
+      <div id="demo-booking-banner" class="hidden p-3.5 rounded-xl bg-teal-500/10 border border-teal-600/30 flex items-center justify-between gap-3">
+        <div class="text-xs">
+          <div class="font-bold text-teal-900">Fastest Option: Pick a Time Slot</div>
+          <div class="text-[11px] text-teal-800">Schedule a live 20-minute walkthrough directly.</div>
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Company & Team Size</label>
-          <input type="text" id="demo-company" placeholder="e.g., 12 managers in Retail / Manufacturing" class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600">
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closeDemoInquiryModal()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-medium">Cancel</button>
-        <button onclick="submitDemoInquiry()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1.5">
-          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-          <span>Prepare Email Inquiry</span>
+        <button type="button" onclick="openBookingCalendar()" class="shrink-0 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition shadow-xs">
+          <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+          <span>Book Call</span>
         </button>
       </div>
+
+      <div id="demo-booking-divider" class="hidden flex items-center gap-2 text-[11px] text-slate-500">
+        <div class="flex-1 h-px bg-slate-300"></div>
+        <span>Or send a written inquiry</span>
+        <div class="flex-1 h-px bg-slate-300"></div>
+      </div>
+
+      <form id="demo-inquiry-form" onsubmit="submitDemoInquiry(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="demo-name" class="block font-semibold text-slate-700 mb-1">Your Name &amp; Role *</label>
+          <input type="text" id="demo-name" required placeholder="e.g., Jana Nováková, HR Director" class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600">
+        </div>
+        <div>
+          <label for="demo-email" class="block font-semibold text-slate-700 mb-1">Work Email *</label>
+          <input type="email" id="demo-email" required placeholder="e.g., jana.novakova@company.cz" class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600">
+        </div>
+        <div>
+          <label for="demo-company" class="block font-semibold text-slate-700 mb-1">Company &amp; Team Size *</label>
+          <input type="text" id="demo-company" required placeholder="e.g., 12 managers in Retail / Manufacturing" class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600">
+        </div>
+        <div>
+          <label for="demo-notes" class="block font-semibold text-slate-700 mb-1">Key Goals or Focus Areas (Optional)</label>
+          <textarea id="demo-notes" rows="2" placeholder="e.g., Board reporting, vendor negotiations, German/UK client calls..." class="w-full bg-slate-200/75 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-teal-600"></textarea>
+        </div>
+
+        <div id="demo-status-box" class="hidden p-3 rounded-lg text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="copyDemoInquiryText()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium flex items-center space-x-1 transition" title="Copy formatted inquiry text to clipboard">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Text</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeDemoInquiryModal()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-medium">Cancel</button>
+            <button type="submit" id="demo-submit-btn" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span id="demo-submit-label">Send Inquiry</span>
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -953,6 +1076,39 @@
 
   <!-- APPLICATION LOGIC SCRIPT -->
   <script>
+    /* ========================================================
+       0. APP CONFIGURATION & SECURITY HELPERS
+       Update bookingUrl, contactEmail, or formEndpoint below
+       before deploying to production.
+       ======================================================== */
+    const APP_CONFIG = {
+      // Paste your Calendly or Cal.com scheduling link (e.g. 'https://cal.com/your-handle/20min')
+      bookingUrl: '',
+      // Sales/contact email for demo inquiries
+      contactEmail: 'jwhyler1988@gmail.com',
+      // Optional: paste a Formspree / Web3Forms endpoint to submit demo requests directly via fetch POST
+      // e.g. 'https://formspree.io/f/yourFormId'
+      formEndpoint: ''
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     /* ========================================================
        1. SECTOR METADATA & DATA STRUCTURES (10 ITEMS PER SECTION)
        Tracks: 'ecommerce' | 'finance' | 'industry'
@@ -2837,44 +2993,373 @@ I welcome your questions about training budgets.`
     };
 
     /* ========================================================
-       QUIZ QUESTIONS (ALL SECTORS)
+       QUIZ QUESTIONS (10 PER TRACK = 30 TOTAL)
        ======================================================== */
     const QUIZ_QUESTIONS = [
+      /* === TRACK 1: E-COMMERCE & RETAIL (10 ITEMS) === */
       {
         track: 'ecommerce',
         question: 'Jak v retail vyjednávání nejlépe říct: "Nechceme snižovat ceny jen proto, že Allegro zlevnilo"?',
         options: [
-          'We do not want to make cheap prices like Allegro.',
-          'Rather than engaging in a race to the bottom on price, we bundle installation to protect margin against marketplace price erosion.',
-          'Allegro is making bad prices so we keep ours high.',
-          'We refuse price falling on internet.'
+          'We refuse to follow cheap internet prices from Allegro because our products have better quality.',
+          'Rather than engaging in a race to the bottom on price, we bundle installation to protect margin.',
+          'We are avoiding to cut down our selling prices whenever marketplace shops start making discounts.',
+          'Our policy does not allow reducing shelf prices only because cross-border sellers lowered theirs.'
         ],
         correctIdx: 1,
-        explanation: '"Race to the bottom" and "protect margin against marketplace price erosion" are standard retail C-suite expressions.'
+        explanation: '"Race to the bottom" and "protect margin" are natural C-suite retail collocations—avoid "avoiding to + verb" or word-for-word Czech calques.'
       },
+      {
+        track: 'ecommerce',
+        question: 'Jak v boardroomu vyjádřit: "Potřebujeme lépe propojit e-shop a síť kamenných prodejen"?',
+        options: [
+          'We need to drive stronger omnichannel synergies across our digital storefront and physical store footprint.',
+          'We must make better connection between our internet shop and the network of brick shops.',
+          'Our priority is joining together web purchasing and normal retail locations into one system.',
+          'We plan to link the online catalog with every physical shop building across the region.'
+        ],
+        correctIdx: 0,
+        explanation: '"Drive omnichannel synergies" and "store footprint" are standard executive retail phrasing.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak diplomaticky říct dodavateli: "Vaše zpětné bonusy jsou příliš nízké oproti našemu obratu"?',
+        options: [
+          'Your back-end money return is way too small compared with how much turnover we make.',
+          'Given our year-on-year volume commitment, our current back-end rebate tier does not reflect our growth.',
+          'We think your supplier bonus percentage should be much higher because we sell a big volume.',
+          'Comparing to our annual sales results, the rebate you pay us back is simply not enough.'
+        ],
+        correctIdx: 1,
+        explanation: '"Back-end rebate tier" and "volume commitment" replace literal translations like "back-end money return".'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak přesně popsat: "Během Black Friday musíme udržet slíbený termín doručení i při špičce"?',
+        options: [
+          'During Black Friday we must keep our promised delivery date even when orders are very high.',
+          'We need to save our delivery promise times during the big shopping peak in November.',
+          'Our operational priority is safeguarding peak-season fulfillment SLAs despite a 4x order surge.',
+          'Even in the busiest weekend, our warehouse has to fulfill all customer shipping promises on time.'
+        ],
+        correctIdx: 2,
+        explanation: '"Safeguarding peak-season fulfillment SLAs" and "order surge" convey executive precision.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak nejlépe říct: "Naše privátní značka ETA zvyšuje hrubou marži v kategorii malých spotřebičů"?',
+        options: [
+          'Our private-label line ETA is structurally accretive to gross margin in small domestic appliances.',
+          'Our own brand ETA is making higher gross profit numbers in the small home machines section.',
+          'Having ETA as our personal brand helps us earn bigger margins on little household devices.',
+          'The private ETA range brings better gross earnings for the small appliance department.'
+        ],
+        correctIdx: 0,
+        explanation: '"Private-label line", "accretive to gross margin", and "small domestic appliances (SDA)" are industry-standard terms.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak anglicky vyjádřit: "Zkrácení obrátky zásob nám uvolní hotovost před hlavní sezónou"?',
+        options: [
+          'Making our stock rotate faster will give us free money before the main selling months.',
+          'Accelerating inventory turnover will unlock working capital ahead of peak trading.',
+          'Shorter warehouse stock cycles are going to release extra cash before Q4 begins.',
+          'If we speed up stock circulation, we can free our money reserves prior to the season.'
+        ],
+        correctIdx: 1,
+        explanation: '"Accelerating inventory turnover" and "unlock working capital" are core retail finance phrases.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak v reportu pojmenovat: "Podíl zákazníků, kteří si zboží vyzvednou na prodejně do 30 minut"?',
+        options: [
+          'The share of shoppers who collect their online packages inside the store within half an hour.',
+          'Our 30-minute Click & Collect adoption rate across the retail network.',
+          'The percentage of clients taking internet goods personally from shops in 30 minutes.',
+          'The speed ratio of customers picking up e-shop orders at physical branches.'
+        ],
+        correctIdx: 1,
+        explanation: '"Click & Collect adoption rate" is crisp, idiomatic, and immediately clear to international stakeholders.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak profesionálně vysvětlit: "Vysoká míra vratek u velkých spotřebičů nám ukrajuje čistou marži"?',
+        options: [
+          'Having too many sent-back big appliances is eating away our clean profit every quarter.',
+          'High product return numbers in major appliances reduce how much net money we keep.',
+          'Elevated return rates in major domestic appliances are eroding our net contribution margin.',
+          'Customer returns on large white goods are currently hurting our final margin performance.'
+        ],
+        correctIdx: 2,
+        explanation: '"Elevated return rates" and "eroding net contribution margin" sound natural in executive reviews.'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak nahradit Czenglish větu: "We will make a big campaign to get more loyal customers"?',
+        options: [
+          'We are rolling out a targeted retention initiative to lift repeat purchase frequency.',
+          'We will build a strong marketing action to win many more loyal shoppers.',
+          'Our marketing team prepares a broad campaign for getting higher customer loyalty.',
+          'We plan to launch an advertising push so clients return to our e-shop more often.'
+        ],
+        correctIdx: 0,
+        explanation: '"Rolling out a targeted retention initiative" and "repeat purchase frequency" replace generic "make a campaign".'
+      },
+      {
+        track: 'ecommerce',
+        question: 'Jak formulovat: "Cena dopravy nesmí kanibalizovat průměrnou hodnotu objednávky (AOV)"?',
+        options: [
+          'Shipping subsidies should not dilute average order value or distort basket economics.',
+          'Free delivery costs must not eat up the normal order price of our customers.',
+          'We cannot let transport fees damage the average basket value on small orders.',
+          'Delivery discounts have to stay under control so order size does not drop.'
+        ],
+        correctIdx: 0,
+        explanation: '"Dilute average order value" and "basket economics" are exact e-commerce leadership vocabulary.'
+      },
+
+      /* === TRACK 2: FINANCE & M&A (10 ITEMS) === */
       {
         track: 'finance',
         question: 'Jak nejlépe v boardroomu nahradit: "I don\'t agree with your budget numbers at all"?',
         options: [
-          'Your calculations here are completely wrong.',
-          'I see the merit in your projections, however, we must ring-fence downside risk exposure.',
-          'We cannot accept this budget.',
-          'You must understand our finance rules.'
+          'Your budget calculations here seem unrealistic and we cannot sign off on them.',
+          'I see the merit in your projections; however, we need to ring-fence downside risk exposure.',
+          'From a finance perspective, I must reject these assumptions because the risk is too high.',
+          'We have a completely different view on these numbers and need a new forecast.'
         ],
         correctIdx: 1,
-        explanation: 'Diplomatic softening ("I see the merit, however...") avoids confrontation while asserting financial discipline.'
+        explanation: 'Diplomatic softening ("I see the merit; however...") paired with "ring-fence downside risk" signals calm financial authority.'
       },
+      {
+        track: 'finance',
+        question: 'Jak přesně říct: "Jednorázové integrační náklady zkreslily naši reportovanou EBITDA"?',
+        options: [
+          'One-time merger payments made our official EBITDA look much worse than normal.',
+          'Single integration expenses changed the real picture of our quarterly EBITDA.',
+          'Non-recurring integration costs weighed on reported EBITDA, masking underlying operational performance.',
+          'Extra costs from joining the two companies pushed down our reported EBITDA figures.'
+        ],
+        correctIdx: 2,
+        explanation: '"Non-recurring costs", "weighed on", and "underlying operational performance" are standard CFO phrasing.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak anglicky vyjádřit: "Musíme zajistit kurzové riziko EUR/CZK na příštích 12 měsíců"?',
+        options: [
+          'We should lock in FX hedging instruments to cover our EUR/CZK exposure over the next 12 months.',
+          'We must insure the euro-crown exchange rate danger for the coming twelve months.',
+          'Our treasury needs to protect against currency movement between EUR and CZK all year.',
+          'We plan to fix our foreign money risk in euros and crowns for one full year.'
+        ],
+        correctIdx: 0,
+        explanation: 'Use "FX hedging" and "currency exposure"—avoid Czech literalisms like "insure exchange rate danger".'
+      },
+      {
+        track: 'finance',
+        question: 'Jak v M&A jednání říct: "Část kupní ceny navážeme na dosažení cílové EBITDA za dva roky"?',
+        options: [
+          'Part of the buying price will depend on whether they hit the EBITDA goal in two years.',
+          'We propose structuring 20% of the purchase consideration as a two-year EBITDA earn-out.',
+          'A portion of the acquisition money will be paid later only if profit targets are reached.',
+          'We want to connect part of the deal price to future EBITDA results after 24 months.'
+        ],
+        correctIdx: 1,
+        explanation: '"Purchase consideration" and "two-year EBITDA earn-out" are standard M&A deal terms.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak odborně vyjádřit: "Naše zadlužení zůstává bezpečně pod limitem bankovních kovenantů"?',
+        options: [
+          'Our net debt-to-EBITDA leverage remains comfortably inside bank covenant headroom.',
+          'Our company debt stays safely below the maximum border allowed by our lender banks.',
+          'Total borrowing levels are still under the bank contract limits without any danger.',
+          'We have enough distance from the bank debt rules to stay safe this quarter.'
+        ],
+        correctIdx: 0,
+        explanation: '"Net debt-to-EBITDA leverage" and "covenant headroom" are essential treasury vocabulary.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak popsat: "Prodloužením splatnosti faktur u dodavatelů zlepšíme cash conversion cycle"?',
+        options: [
+          'Making supplier invoices payable later will give us a better cash cycle speed.',
+          'Extending supplier payment terms from 30 to 60 days will materially improve our cash conversion cycle.',
+          'If we wait longer to pay vendor bills, our cash flow timing will become stronger.',
+          'Moving vendor due dates forward helps keep money in our bank account longer.'
+        ],
+        correctIdx: 1,
+        explanation: '"Extending payment terms" and "materially improve" sound crisp and authoritative.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak v auditu OPEX říct: "Potřebujeme rozlišit nutné výdaje od zbytných nákladů"?',
+        options: [
+          'We have to separate the must-have spendings from costs we can easily cut out.',
+          'Our review will divide required operational bills from optional company expenses.',
+          'We need a disciplined OPEX audit to separate mission-critical spend from discretionary overhead.',
+          'Management must check which operating costs are essential and which ones are extra.'
+        ],
+        correctIdx: 2,
+        explanation: '"Mission-critical spend" vs. "discretionary overhead" is standard executive finance language.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak nahradit Czenglish: "We had a deep due diligence and found some hidden debts"?',
+        options: [
+          'During financial due diligence, we uncovered material off-balance-sheet liabilities.',
+          'Our detailed audit check discovered several secret debts that were not listed.',
+          'We performed a deep company inspection and found hidden money obligations.',
+          'The due diligence team saw some undisclosed debts inside their accounting books.'
+        ],
+        correctIdx: 0,
+        explanation: '"Uncovered material off-balance-sheet liabilities" replaces informal "found hidden debts".'
+      },
+      {
+        track: 'finance',
+        question: 'Jak v board prezentaci říct: "Tato investice se nám vrátí za méně než 18 měsíců"?',
+        options: [
+          'The money we put into this project will come back to us under 18 months.',
+          'This CAPEX deployment delivers a payback period of under 18 months with a 24% IRR.',
+          'We expect full return of our invested funds inside one and a half years.',
+          'This investment project recovers its original cost before month eighteen.'
+        ],
+        correctIdx: 1,
+        explanation: '"CAPEX deployment", "payback period", and "IRR" speak directly to board directors and PE investors.'
+      },
+      {
+        track: 'finance',
+        question: 'Jak diplomaticky uzavřít debatu o rozpočtu: "Schválíme to, pokud si potvrdíme dopad na cash flow"?',
+        options: [
+          'We will agree to this budget once you prove the cash flow will not turn negative.',
+          'Approval is conditional upon stress-testing the quarterly cash-flow impact.',
+          'We can sign the proposal if your team checks the cash flow numbers one more time.',
+          'This plan gets approved only after we see safer cash flow results for every quarter.'
+        ],
+        correctIdx: 1,
+        explanation: '"Conditional upon stress-testing..." is concise, formal, and diplomatic.'
+      },
+
+      /* === TRACK 3: INDUSTRY & MANUFACTURING (10 ITEMS) === */
       {
         track: 'industry',
         question: 'Jak odborně vyjádřit: "Musíme snížit zmetkovitost a neplánované prostoje strojů"?',
         options: [
-          'We must stop breaking machines and making bad plastic pieces.',
-          'We are targeting a reduction in scrap rates and unplanned machine downtime to raise plant OEE.',
-          'Our factory needs better repair time and less waste.',
-          'Machines must work without stopping.'
+          'We have to cut down broken pieces and unexpected machine stops across every shift.',
+          'We are targeting a reduction in scrap rates and unplanned machine downtime to lift plant OEE.',
+          'Our factory plan focuses on lowering bad output and sudden equipment breakdowns.',
+          'We need fewer defective parts and shorter repair pauses to keep lines running.'
         ],
         correctIdx: 1,
         explanation: '"Scrap rates", "unplanned machine downtime", and "OEE" are core international manufacturing KPIs.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak Tier-1 zákazníkovi říct: "Držíme pojistnou zásobu na 21 dní proti zastavení vaší linky"?',
+        options: [
+          'We keep a 21-day finished-goods safety buffer to eliminate any line-stoppage risk.',
+          'Our warehouse holds three weeks of spare parts so your factory line never stops.',
+          'We store extra finished items for 21 days to avoid paying penalties for delays.',
+          'A 21-day backup stock is kept in Zlín to protect your assembly schedule.'
+        ],
+        correctIdx: 0,
+        explanation: '"Finished-goods safety buffer" and "line-stoppage risk" are exact automotive supply-chain terminology.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak vyjednat inflační doložku: "Navrhujeme navázat cenu na evropský index polymerů"?',
+        options: [
+          'We suggest connecting our part price to the official European plastic material prices.',
+          'Our price should move up or down based on what polymer markets cost in Europe.',
+          'We propose a symmetrical raw-material indexation clause tied to EU polymer benchmarks.',
+          'We ask for an inflation rule linked directly to European resin price tables.'
+        ],
+        correctIdx: 2,
+        explanation: '"Symmetrical raw-material indexation clause" and "benchmarks" show strong Tier-1 commercial mastery.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak v auditu kvality říct: "Zavedli jsme nápravná opatření (8D) do 24 hodin od reklamace"?',
+        options: [
+          'We initiated root-cause containment and issued a full 8D corrective action report within 24 hours.',
+          'Our quality staff started fixing the error and wrote the 8D paper inside one day.',
+          'We put immediate repair actions in place within 24 hours after receiving your complaint.',
+          'Within 24 hours we checked why the defect happened and sent an official quality answer.'
+        ],
+        correctIdx: 0,
+        explanation: '"Root-cause containment" and "8D corrective action report" are mandatory IATF 16949 audit terms.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak vysvětlit: "Náklady na vstřikovací formu rozpustíme do prvních 200 000 kusů"?',
+        options: [
+          'We will spread the injection mold price across the first two hundred thousand parts.',
+          'We agreed to amortize custom injection-mold tooling CAPEX across the first 200,000 units.',
+          'The cost of making the custom mold will be included inside the first 200k pieces.',
+          'Tooling expenses are divided evenly into the unit price of the initial 200,000 items.'
+        ],
+        correctIdx: 1,
+        explanation: '"Amortize tooling CAPEX across the first X units" is standard OEM/Tier-1 commercial English.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak popsat: "Automatizací balení zkrátíme takt výroby a vyřešíme nedostatek operátorů"?',
+        options: [
+          'Adding automatic packing machines will shorten cycle speed and help with missing workers.',
+          'Automating end-of-line packaging will reduce takt time and mitigate operator shortages.',
+          'By using robots for packaging, we work faster and depend less on manual staff.',
+          'Packaging automation cuts our production cycle and solves our local hiring problem.'
+        ],
+        correctIdx: 1,
+        explanation: '"End-of-line packaging", "takt time", and "mitigate operator shortages" are authentic plant-director phrasing.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak nahradit Czenglish: "Our factory has zero mistake score in last German car audit"?',
+        options: [
+          'Our plant achieved a zero-defect rating during the latest German OEM quality audit.',
+          'Our manufacturing site passed the German automotive check with no mistakes found.',
+          'We received zero fault points when the German carmaker audited our production hall.',
+          'The recent German auto inspection confirmed zero errors on our assembly lines.'
+        ],
+        correctIdx: 0,
+        explanation: '"Plant", "zero-defect rating", and "OEM quality audit" immediately elevate credibility.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak v ESG jednání říct: "Rekuperací odpadního tepla a fotovoltaikou snížíme spotřebu ze sítě o 28 %"?',
+        options: [
+          'Using machine waste heat and roof solar panels saves 28% of electricity from the grid.',
+          'Recovering press waste heat alongside rooftop solar will cut grid energy consumption by 28%.',
+          'Our plant will buy 28% less grid power thanks to heat recovery and solar roofs.',
+          'By capturing extra machine heat and adding solar, we lower energy bills by 28%.'
+        ],
+        correctIdx: 1,
+        explanation: '"Recovering waste heat" and "cut grid energy consumption" sound polished in ESG/OEM supplier reviews.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak formulovat: "Hodnotovou analýzou jsme snížili hmotnost dílu o 9 % bez ztráty pevnosti"?',
+        options: [
+          'Through targeted value engineering, we cut component weight by 9% with zero compromise on durability.',
+          'By checking the design value, we made the plastic part 9% lighter while staying strong.',
+          'Our engineers reduced the piece weight by 9% without making the material weaker.',
+          'Design optimization lowered part mass by 9% and kept the same mechanical strength.'
+        ],
+        correctIdx: 0,
+        explanation: '"Targeted value engineering (VA/VE)" and "zero compromise on durability" are classic automotive engineering phrases.'
+      },
+      {
+        track: 'industry',
+        question: 'Jak diplomaticky odmítnout nereálný termín dodání nového nástroje?',
+        options: [
+          'It is impossible to finish a new steel mold in six weeks without breaking quality rules.',
+          'We cannot promise a six-week lead time because testing and PPAP take much longer.',
+          'Compressing tooling lead time below ten weeks would jeopardize dimensional validation and PPAP sign-off.',
+          'Your six-week schedule is too short for our toolshop to guarantee accurate tolerances.'
+        ],
+        correctIdx: 2,
+        explanation: 'Anchoring pushback in "dimensional validation" and "PPAP sign-off" sounds objective and collaborative rather than defensive.'
       }
     ];
 
@@ -3236,30 +3721,109 @@ I welcome your questions about training budgets.`
     const STORAGE_KEY = 'execuspeak_custom_words_v3';
     const CUSTOM_SCENARIOS_KEY = 'execuspeak_custom_scenarios_v1';
     const PREFS_STORAGE_KEY = 'execuspeak_user_prefs_v1';
+    const PROGRESS_STORAGE_KEY = 'execuspeak_progress_v1';
     let currentCardIdx = 0;
     let isFlipped = false;
 
     function loadUserPrefs() {
       try {
         const raw = localStorage.getItem(PREFS_STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            level: parsed.level === 'B1' ? 'B1' : 'C1',
+            track: TRACK_META[parsed.track] ? parsed.track : 'ecommerce',
+            accent: parsed.accent === 'en-US' ? 'en-US' : 'en-GB'
+          };
+        }
       } catch (e) {}
-      return { level: 'C1', track: 'ecommerce' };
+      return { level: 'C1', track: 'ecommerce', accent: 'en-GB' };
     }
 
     function saveUserPrefs() {
       try {
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
           level: currentGlobalLevel,
-          track: currentIndustryTrack
+          track: currentIndustryTrack,
+          accent: audioAccent
         }));
       } catch (e) {}
     }
 
+    function loadUserProgress() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            briefingsRead: Array.isArray(parsed.briefingsRead) ? parsed.briefingsRead.filter(k => typeof k === 'string') : [],
+            quizBestByTrack: (parsed.quizBestByTrack && typeof parsed.quizBestByTrack === 'object') ? parsed.quizBestByTrack : {}
+          };
+        }
+      } catch (e) {}
+      return { briefingsRead: [], quizBestByTrack: {} };
+    }
+
+    function persistUserProgress() {
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(userProgress));
+      } catch (e) {}
+    }
+
+    function markBriefingPracticed(briefKey) {
+      if (!briefKey || !EXECUTIVE_BRIEFINGS[briefKey]) return;
+      if (!userProgress.briefingsRead.includes(briefKey)) {
+        userProgress.briefingsRead.push(briefKey);
+        persistUserProgress();
+        updateDashboardStats();
+      }
+    }
+
+    function sanitizeWordEntry(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const phrase = String(entry.phrase || '').trim().slice(0, 160);
+      const czech = String(entry.czech || '').trim().slice(0, 300);
+      if (!phrase || !czech) return null;
+      const validTrack = (entry.track === 'all' || TRACK_META[entry.track]) ? entry.track : 'all';
+      return {
+        id: String(entry.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64),
+        track: validTrack,
+        phrase,
+        phonetic: String(entry.phonetic || `/${phrase.toLowerCase()}/`).trim().slice(0, 160),
+        category: String(entry.category || 'Imported Term').trim().slice(0, 80),
+        level: String(entry.level || 'B2–C1').trim().slice(0, 20),
+        czech,
+        czenglishTrap: String(entry.czenglishTrap || 'Keep the natural English collocation intact.').trim().slice(0, 300),
+        example: String(entry.example || phrase).trim().slice(0, 400)
+      };
+    }
+
+    function sanitizeScenarioEntry(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const title = String(entry.title || '').trim().slice(0, 140);
+      const name = String(entry.name || '').trim().slice(0, 80);
+      const initialMessage = String(entry.initialMessage || '').trim().slice(0, 800);
+      if (!title || !name || !initialMessage) return null;
+      const initials = name.split(/\s+/).map(p => p[0]?.toUpperCase() || '').slice(0, 2).join('') || 'CS';
+      return {
+        id: String(entry.id || ('custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64),
+        title,
+        name,
+        role: String(entry.role || 'Executive Counterpart').trim().slice(0, 120),
+        avatar: String(entry.avatar || initials).trim().slice(0, 4),
+        initialMessage,
+        customFollowUp: String(entry.customFollowUp || '').trim().slice(0, 500),
+        czechTip: String(entry.czechTip || 'Acknowledge their perspective diplomatically, then anchor in concrete metrics.').trim().slice(0, 500),
+        pitchScript: String(entry.pitchScript || '').trim().slice(0, 4000)
+      };
+    }
+
     function exportProgressBackup() {
       const payload = {
+        version: 2,
         exportedAt: new Date().toISOString(),
-        prefs: { level: currentGlobalLevel, track: currentIndustryTrack },
+        prefs: { level: currentGlobalLevel, track: currentIndustryTrack, accent: audioAccent },
+        progress: userProgress,
         wordBank: userWordBank,
         customScenarios
       };
@@ -3270,7 +3834,7 @@ I welcome your questions about training budgets.`
       a.download = `execuspeak-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup Downloaded', 'Your words and custom scenarios are saved to a JSON file.');
+      showToast('Backup Downloaded', 'Your words, progress, and custom scenarios are saved to JSON.');
     }
 
     function importProgressBackup(event) {
@@ -3280,22 +3844,51 @@ I welcome your questions about training budgets.`
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
+          if (!data || typeof data !== 'object') throw new Error('Invalid root object');
+
+          let restoredAny = false;
           if (Array.isArray(data.wordBank)) {
-            userWordBank = data.wordBank;
-            persistCustomWords();
+            const sanitizedWords = data.wordBank.slice(0, 500).map(sanitizeWordEntry).filter(Boolean);
+            if (sanitizedWords.length) {
+              userWordBank = sanitizedWords;
+              persistCustomWords();
+              restoredAny = true;
+            }
           }
           if (Array.isArray(data.customScenarios)) {
-            customScenarios = data.customScenarios;
+            customScenarios = data.customScenarios.slice(0, 100).map(sanitizeScenarioEntry).filter(Boolean);
             persistCustomScenarios();
+            restoredAny = true;
           }
-          if (data.prefs?.level) currentGlobalLevel = data.prefs.level;
-          if (data.prefs?.track) currentIndustryTrack = data.prefs.track;
+          if (data.progress && typeof data.progress === 'object') {
+            if (Array.isArray(data.progress.briefingsRead)) {
+              userProgress.briefingsRead = data.progress.briefingsRead.filter(k => typeof k === 'string' && EXECUTIVE_BRIEFINGS[k]);
+            }
+            if (data.progress.quizBestByTrack && typeof data.progress.quizBestByTrack === 'object') {
+              Object.keys(TRACK_META).forEach(t => {
+                const val = Number(data.progress.quizBestByTrack[t]);
+                if (!Number.isNaN(val) && val >= 0 && val <= 100) {
+                  userProgress.quizBestByTrack[t] = Math.round(val);
+                }
+              });
+            }
+            persistUserProgress();
+            restoredAny = true;
+          }
+          if (data.prefs?.level === 'B1' || data.prefs?.level === 'C1') currentGlobalLevel = data.prefs.level;
+          if (data.prefs?.track && TRACK_META[data.prefs.track]) currentIndustryTrack = data.prefs.track;
+          if (data.prefs?.accent === 'en-US' || data.prefs?.accent === 'en-GB') audioAccent = data.prefs.accent;
+
+          if (!restoredAny && !data.prefs) throw new Error('No recognizable ExecuSpeak data');
+
           saveUserPrefs();
           const lvlSel = document.getElementById('global-level-select');
           if (lvlSel) lvlSel.value = currentGlobalLevel;
+          const accentSel = document.getElementById('audio-accent-select');
+          if (accentSel) accentSel.value = audioAccent;
           changeIndustryTrack(currentIndustryTrack);
           renderCustomScenariosList();
-          showToast('Backup Restored', 'All saved words, custom scenarios, and preferences loaded.');
+          showToast('Backup Restored', 'Saved words, custom scenarios, and preferences loaded safely.');
         } catch (err) {
           showToast('Invalid File', 'Please select a valid ExecuSpeak backup JSON file.');
         }
@@ -3309,12 +3902,14 @@ I welcome your questions about training budgets.`
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) {
+            return parsed.map(sanitizeWordEntry).filter(Boolean);
+          }
         }
       } catch (e) {
         console.warn('Could not load saved word bank:', e);
       }
-      return [...VOCAB_DATABASE];
+      return VOCAB_DATABASE.map(item => ({ ...item }));
     }
 
     function persistCustomWords() {
@@ -3325,19 +3920,14 @@ I welcome your questions about training budgets.`
       }
     }
 
-    let userWordBank = loadPersistedWordBank();
-    let customScenarios = loadPersistedCustomScenarios();
-    const initialPrefs = loadUserPrefs();
-    let currentlyInspectedWord = null;
-    let currentGlobalLevel = initialPrefs.level || 'C1';
-    let currentIndustryTrack = initialPrefs.track || 'ecommerce';
-
     function loadPersistedCustomScenarios() {
       try {
         const saved = localStorage.getItem(CUSTOM_SCENARIOS_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) {
+            return parsed.map(sanitizeScenarioEntry).filter(Boolean);
+          }
         }
       } catch (e) {
         console.warn('Could not load custom scenarios:', e);
@@ -3353,18 +3943,33 @@ I welcome your questions about training budgets.`
       }
     }
 
+    const initialPrefs = loadUserPrefs();
+    let userWordBank = loadPersistedWordBank();
+    let customScenarios = loadPersistedCustomScenarios();
+    let userProgress = loadUserProgress();
+    let currentlyInspectedWord = null;
+    let currentGlobalLevel = initialPrefs.level || 'C1';
+    let currentIndustryTrack = initialPrefs.track || 'ecommerce';
+    let audioAccent = initialPrefs.accent || 'en-GB';
+
     function resetCustomWordBank() {
+      if (!window.confirm('Restore the default sector vocabulary deck? This will remove any custom words you added.')) {
+        return;
+      }
       localStorage.removeItem(STORAGE_KEY);
-      userWordBank = [...VOCAB_DATABASE];
+      userWordBank = VOCAB_DATABASE.map(item => ({ ...item }));
       currentCardIdx = 0;
+      cancelWordEdit(false);
       updateBankCounts();
       renderCurrentFlashcard();
       filterVocabList();
       renderGrammarModules();
+      if (quizSource === 'wordbank') initQuizSession();
       showToast('Word Bank Reset', 'Restored default sector vocabulary and grammar deck.');
     }
 
-    function changeIndustryTrack(track) {
+    function changeIndustryTrack(track, silent) {
+      if (!TRACK_META[track]) track = 'ecommerce';
       currentIndustryTrack = track;
       saveUserPrefs();
       currentCardIdx = 0;
@@ -3417,33 +4022,64 @@ I welcome your questions about training budgets.`
       loadPitchTemplate();
       renderCurrentFlashcard();
       filterVocabList();
-      renderQuizQuestion();
+      initQuizSession();
       renderWorkshopForTrack();
 
-      showToast('Sector Track Switched', `Loaded 10 ${meta.label} briefings, roleplays, pitches & drills.`);
+      if (!silent) {
+        showToast('Sector Track Switched', `Loaded 10 ${meta.label} briefings, roleplays, pitches & drills.`);
+      }
     }
 
     function populateTrackDropdowns() {
       const briefSel = document.getElementById('briefing-select');
       if (briefSel) {
-        const entries = Object.entries(EXECUTIVE_BRIEFINGS).filter(([_, b]) => b.track === currentIndustryTrack);
-        briefSel.innerHTML = entries.map(([key, b], i) => `<option value="${key}">${i + 1}. ${b.title}</option>`).join('');
+        briefSel.innerHTML = '';
+        Object.entries(EXECUTIVE_BRIEFINGS)
+          .filter(([_, b]) => b.track === currentIndustryTrack)
+          .forEach(([key, b], i) => {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = `${i + 1}. ${b.title}`;
+            briefSel.appendChild(opt);
+          });
       }
 
       const scenSel = document.getElementById('scenario-select');
       if (scenSel) {
-        const customOpts = customScenarios.map((c, i) => `<option value="${c.id}">★ Custom ${i + 1}: ${c.title} (${c.name})</option>`).join('');
-        const entries = Object.entries(SCENARIOS).filter(([_, s]) => s.track === currentIndustryTrack);
-        const trackOpts = entries.map(([key, s], i) => `<option value="${key}">${i + 1}. ${s.name} — ${s.role}</option>`).join('');
-        scenSel.innerHTML = customOpts + trackOpts;
+        scenSel.innerHTML = '';
+        customScenarios.forEach((c, i) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `★ Custom ${i + 1}: ${c.title} (${c.name})`;
+          scenSel.appendChild(opt);
+        });
+        Object.entries(SCENARIOS)
+          .filter(([_, s]) => s.track === currentIndustryTrack)
+          .forEach(([key, s], i) => {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = `${i + 1}. ${s.name} — ${s.role}`;
+            scenSel.appendChild(opt);
+          });
       }
 
       const tmplSel = document.getElementById('template-select');
       if (tmplSel) {
-        const customOpts = customScenarios.map((c, i) => `<option value="${c.id}">★ Custom ${i + 1}: ${c.title}</option>`).join('');
-        const entries = Object.entries(PITCH_TEMPLATES).filter(([_, t]) => t.track === currentIndustryTrack);
-        const trackOpts = entries.map(([key, t]) => `<option value="${key}">${t.label}</option>`).join('');
-        tmplSel.innerHTML = customOpts + trackOpts;
+        tmplSel.innerHTML = '';
+        customScenarios.forEach((c, i) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `★ Custom ${i + 1}: ${c.title}`;
+          tmplSel.appendChild(opt);
+        });
+        Object.entries(PITCH_TEMPLATES)
+          .filter(([_, t]) => t.track === currentIndustryTrack)
+          .forEach(([key, t]) => {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = t.label;
+            tmplSel.appendChild(opt);
+          });
       }
     }
 
@@ -3512,10 +4148,15 @@ I welcome your questions about training budgets.`
       const speedEl = document.getElementById('audio-speed-select');
       const volEl = document.getElementById('audio-volume-slider');
       const volLabel = document.getElementById('audio-volume-label');
+      const accentEl = document.getElementById('audio-accent-select');
       if (speedEl) audioRate = parseFloat(speedEl.value) || 0.95;
       if (volEl) {
         audioVolume = parseFloat(volEl.value);
         if (volLabel) volLabel.innerText = `${Math.round(audioVolume * 100)}%`;
+      }
+      if (accentEl) {
+        audioAccent = accentEl.value === 'en-US' ? 'en-US' : 'en-GB';
+        saveUserPrefs();
       }
     }
 
@@ -3523,7 +4164,7 @@ I welcome your questions about training budgets.`
       if (!text || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-GB';
+      utterance.lang = audioAccent;
       utterance.rate = audioRate;
       utterance.volume = audioVolume;
 
@@ -3556,45 +4197,82 @@ I welcome your questions about training budgets.`
       if (pauseLabel) pauseLabel.innerText = 'Pause';
     }
 
-    document.addEventListener('mouseup', (e) => {
+    let selectionPopoverTimer = null;
+
+    function hideSelectionPopover() {
+      const popover = document.getElementById('selection-save-popover');
+      if (popover) popover.classList.add('hidden');
+    }
+
+    function updateGlobalSelectionPopover() {
       const popover = document.getElementById('selection-save-popover');
       if (!popover) return;
-      if (popover.contains(e.target)) return;
 
-      setTimeout(() => {
-        const selection = window.getSelection();
-        const rawText = selection ? selection.toString().trim() : '';
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+        popover.classList.add('hidden');
+        return;
+      }
 
-        if (!rawText || rawText.length < 2 || rawText.length > 80) {
-          popover.classList.add('hidden');
-          return;
-        }
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+        popover.classList.add('hidden');
+        return;
+      }
 
-        const range = selection.getRangeAt(0);
-        const rect = range.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) {
-          popover.classList.add('hidden');
-          return;
-        }
+      const rawText = selection.toString().trim();
+      if (!rawText || rawText.length < 2 || rawText.length > 80) {
+        popover.classList.add('hidden');
+        return;
+      }
 
-        selectedGlobalPhrase = rawText.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
-        if (!selectedGlobalPhrase) {
-          popover.classList.add('hidden');
-          return;
-        }
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        popover.classList.add('hidden');
+        return;
+      }
 
-        const parentText = range.startContainer.parentElement ? range.startContainer.parentElement.innerText : rawText;
-        selectedGlobalContext = parentText.slice(0, 180).trim();
+      selectedGlobalPhrase = rawText.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
+      if (!selectedGlobalPhrase || selectedGlobalPhrase.length < 2) {
+        popover.classList.add('hidden');
+        return;
+      }
 
-        document.getElementById('selection-preview-text').innerText = selectedGlobalPhrase;
-        popover.classList.remove('hidden');
+      const parentEl = range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? range.startContainer
+        : range.startContainer.parentElement;
+      const parentText = parentEl ? (parentEl.innerText || parentEl.textContent || rawText) : rawText;
+      selectedGlobalContext = parentText.slice(0, 180).trim();
 
-        const topPos = Math.max(12, rect.top - 46);
-        const leftPos = Math.min(window.innerWidth - 290, Math.max(12, rect.left));
-        popover.style.top = `${topPos}px`;
-        popover.style.left = `${leftPos}px`;
-      }, 10);
+      document.getElementById('selection-preview-text').innerText = selectedGlobalPhrase;
+      popover.classList.remove('hidden');
+
+      const popWidth = Math.min(popover.offsetWidth || 280, window.innerWidth - 24);
+      const popHeight = popover.offsetHeight || 40;
+      const preferBelow = rect.top < popHeight + 76;
+      const topPos = preferBelow
+        ? Math.min(window.innerHeight - popHeight - 12, rect.bottom + 10)
+        : Math.max(12, rect.top - popHeight - 10);
+      const leftPos = Math.min(window.innerWidth - popWidth - 12, Math.max(12, rect.left));
+      popover.style.top = `${topPos}px`;
+      popover.style.left = `${leftPos}px`;
+    }
+
+    function scheduleSelectionPopoverUpdate(e) {
+      const popover = document.getElementById('selection-save-popover');
+      if (e && popover && popover.contains(e.target)) return;
+      clearTimeout(selectionPopoverTimer);
+      selectionPopoverTimer = setTimeout(updateGlobalSelectionPopover, 80);
+    }
+
+    document.addEventListener('mouseup', scheduleSelectionPopoverUpdate);
+    document.addEventListener('touchend', scheduleSelectionPopoverUpdate, { passive: true });
+    document.addEventListener('selectionchange', () => {
+      clearTimeout(selectionPopoverTimer);
+      selectionPopoverTimer = setTimeout(updateGlobalSelectionPopover, 180);
     });
+    window.addEventListener('scroll', hideSelectionPopover, { passive: true });
 
     function speakSelectedGlobalText() {
       if (selectedGlobalPhrase) speakText(selectedGlobalPhrase);
@@ -3645,6 +4323,23 @@ I welcome your questions about training budgets.`
       showToast('Saved to Word Bank', `"${selectedGlobalPhrase}" is now saved in your browser.`);
     }
 
+    function updateDashboardStats() {
+      const briefingsEl = document.getElementById('stat-briefings-done');
+      if (briefingsEl) {
+        const trackDone = userProgress.briefingsRead.filter(k => EXECUTIVE_BRIEFINGS[k]?.track === currentIndustryTrack).length;
+        briefingsEl.innerText = trackDone;
+      }
+
+      const quizBestEl = document.getElementById('stat-quiz-best');
+      if (quizBestEl) {
+        const best = userProgress.quizBestByTrack[currentIndustryTrack];
+        quizBestEl.innerText = typeof best === 'number' ? `${best}%` : '—';
+      }
+
+      const customCountEl = document.getElementById('stat-custom-count');
+      if (customCountEl) customCountEl.innerText = customScenarios.length;
+    }
+
     function updateBankCounts() {
       const count = getFilteredWordBank().length;
       const navBankEl = document.getElementById('nav-bank-count');
@@ -3654,6 +4349,7 @@ I welcome your questions about training budgets.`
       if (navBankEl) navBankEl.innerText = count;
       if (totalVocabEl) totalVocabEl.innerText = count;
       if (statMasteredEl) statMasteredEl.innerText = count;
+      updateDashboardStats();
     }
 
     function switchTab(tabId) {
@@ -3686,6 +4382,8 @@ I welcome your questions about training budgets.`
         activeMobileBtn.classList.remove('text-slate-700');
       }
 
+      hideSelectionPopover();
+      if (tabId === 'dashboard') updateDashboardStats();
       if (tabId === 'reading') loadBriefing();
       if (tabId === 'grammar') renderGrammarModules();
       if (tabId === 'vocab') {
@@ -3738,9 +4436,11 @@ I welcome your questions about training budgets.`
           return;
         }
         const cleanKey = token.toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const normWord = token.toLowerCase().replace(/[^a-z0-9]/g, '');
         const isGlossary = activeGlossary && activeGlossary[cleanKey];
         const span = document.createElement('span');
         span.innerText = token;
+        if (normWord) span.dataset.word = normWord;
         span.className = isGlossary
           ? 'cursor-pointer px-1 py-0.5 rounded bg-teal-500/15 text-teal-900 border-b-2 border-teal-600 hover:bg-teal-500/25 transition font-semibold'
           : 'cursor-pointer hover:bg-slate-300/70 rounded px-0.5 transition';
@@ -3801,6 +4501,7 @@ I welcome your questions about training budgets.`
       const key = document.getElementById('briefing-select').value;
       const brief = EXECUTIVE_BRIEFINGS[key];
       if (!brief) return;
+      markBriefingPracticed(key);
       const text = (currentGlobalLevel === 'B1' && brief.textB1) ? brief.textB1 : brief.text;
       speakText(text);
     }
@@ -3822,23 +4523,44 @@ I welcome your questions about training budgets.`
         return;
       }
 
+      const activeKey = document.getElementById('briefing-select')?.value;
+      const container = document.getElementById('interactive-text-container');
+      const wordSpans = Array.from(container.querySelectorAll('span[data-word]'));
+      wordSpans.forEach(sp => sp.classList.remove('bg-emerald-500/20', 'text-emerald-950'));
+
       briefingRecognition = new SpeechRecognition();
-      briefingRecognition.lang = 'en-US';
+      briefingRecognition.lang = audioAccent;
       briefingRecognition.continuous = true;
       briefingRecognition.interimResults = true;
-
-      const targetWords = document.getElementById('interactive-text-container').innerText.toLowerCase().split(/\W+/).filter(Boolean);
 
       briefingRecognition.onresult = (event) => {
         let spoken = '';
         for (let i = 0; i < event.results.length; i++) {
           spoken += event.results[i][0].transcript + ' ';
         }
-        const spokenWords = new Set(spoken.toLowerCase().split(/\W+/).filter(Boolean));
+        // Build frequency map so repeated common words can't inflate score
+        const spokenFreq = Object.create(null);
+        spoken.toLowerCase().split(/\W+/).filter(Boolean).forEach(w => {
+          spokenFreq[w] = (spokenFreq[w] || 0) + 1;
+        });
+
         let matched = 0;
-        targetWords.forEach(w => { if (spokenWords.has(w)) matched++; });
-        const pct = Math.min(100, Math.round((matched / Math.max(1, targetWords.length)) * 100));
-        document.getElementById('reading-match-score').innerText = `Match: ${pct}%`;
+        wordSpans.forEach(sp => {
+          const w = sp.dataset.word;
+          if (w && spokenFreq[w] > 0) {
+            spokenFreq[w]--;
+            matched++;
+            sp.classList.add('bg-emerald-500/20', 'text-emerald-950');
+          } else {
+            sp.classList.remove('bg-emerald-500/20', 'text-emerald-950');
+          }
+        });
+
+        const pct = Math.min(100, Math.round((matched / Math.max(1, wordSpans.length)) * 100));
+        document.getElementById('reading-match-score').innerText = `Match: ${pct}% (${matched}/${wordSpans.length} words)`;
+        if (pct >= 70 && activeKey) {
+          markBriefingPracticed(activeKey);
+        }
       };
 
       briefingRecognition.onend = () => {
@@ -3849,6 +4571,7 @@ I welcome your questions about training budgets.`
 
       briefingRecognition.start();
       isReadingRecording = true;
+      document.getElementById('reading-match-score').innerText = `Match: 0% (0/${wordSpans.length} words)`;
       statusBox.classList.remove('hidden');
       label.innerText = 'Stop';
     }
@@ -3874,12 +4597,89 @@ I welcome your questions about training budgets.`
         active.classList.remove('text-slate-700', 'text-teal-800', 'font-medium');
       }
 
+      if (mode !== 'add') {
+        const editIdEl = document.getElementById('editing-word-id');
+        if (editIdEl && editIdEl.value) cancelWordEdit(false);
+      }
+
       if (mode === 'flashcards') renderCurrentFlashcard();
-      if (mode === 'quiz') renderQuizQuestion();
+      if (mode === 'quiz') initQuizSession();
       if (mode === 'list') filterVocabList();
     }
 
+    function clearWordForm() {
+      ['editing-word-id', 'custom-word-english', 'custom-word-czech', 'custom-word-category', 'custom-word-trap', 'custom-word-example'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const heading = document.getElementById('vocab-form-heading');
+      if (heading) heading.innerText = 'Add Your Own Word or Phrase';
+      const primaryLabel = document.getElementById('vocab-save-primary-label');
+      if (primaryLabel) primaryLabel.innerText = 'Save & Practice in Flashcards';
+      const secondaryBtn = document.getElementById('vocab-save-secondary-btn');
+      if (secondaryBtn) secondaryBtn.classList.remove('hidden');
+      const cancelBtn = document.getElementById('vocab-cancel-edit-btn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function cancelWordEdit(switchToList = true) {
+      clearWordForm();
+      if (switchToList) setVocabMode('list');
+    }
+
+    function editWordBankItem(wordId) {
+      const item = userWordBank.find(w => w.id === wordId);
+      if (!item) return;
+
+      setVocabMode('add');
+      const editIdEl = document.getElementById('editing-word-id');
+      if (editIdEl) editIdEl.value = item.id;
+      document.getElementById('custom-word-english').value = item.phrase || '';
+      document.getElementById('custom-word-czech').value = item.czech || '';
+      document.getElementById('custom-word-category').value = item.category || '';
+      document.getElementById('custom-word-trap').value = item.czenglishTrap || '';
+      document.getElementById('custom-word-example').value = item.example || '';
+
+      const heading = document.getElementById('vocab-form-heading');
+      if (heading) heading.innerText = 'Edit Saved Word or Phrase';
+      const primaryLabel = document.getElementById('vocab-save-primary-label');
+      if (primaryLabel) primaryLabel.innerText = 'Save Changes';
+      const secondaryBtn = document.getElementById('vocab-save-secondary-btn');
+      if (secondaryBtn) secondaryBtn.classList.add('hidden');
+      const cancelBtn = document.getElementById('vocab-cancel-edit-btn');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+      document.getElementById('custom-word-english')?.focus();
+    }
+
+    function deleteWordBankItem(wordId) {
+      const item = userWordBank.find(w => w.id === wordId);
+      if (!item) return;
+      if (!window.confirm(`Remove "${item.phrase}" from your Word Bank?`)) return;
+
+      userWordBank = userWordBank.filter(w => w.id !== wordId);
+      persistCustomWords();
+      updateBankCounts();
+      renderCurrentFlashcard();
+      filterVocabList();
+      if (quizSource === 'wordbank') initQuizSession();
+      showToast('Word Removed', `"${item.phrase}" was deleted from your Word Bank.`);
+    }
+
+    function editCurrentFlashcard() {
+      const activeBank = getFilteredWordBank();
+      const card = activeBank[currentCardIdx];
+      if (card) editWordBankItem(card.id);
+    }
+
+    function deleteCurrentFlashcard() {
+      const activeBank = getFilteredWordBank();
+      const card = activeBank[currentCardIdx];
+      if (card) deleteWordBankItem(card.id);
+    }
+
     function addUserCustomWord(openFlashcards) {
+      const editingId = (document.getElementById('editing-word-id')?.value || '').trim();
       const english = (document.getElementById('custom-word-english')?.value || '').trim();
       const czech = (document.getElementById('custom-word-czech')?.value || '').trim();
       const category = (document.getElementById('custom-word-category')?.value || '').trim() || 'My Custom Vocabulary';
@@ -3888,6 +4688,35 @@ I welcome your questions about training budgets.`
 
       if (!english || !czech) {
         showToast('Missing Fields', 'Please enter both the English word/phrase and its Czech meaning.');
+        return;
+      }
+
+      if (editingId) {
+        const idx = userWordBank.findIndex(w => w.id === editingId);
+        if (idx === -1) {
+          clearWordForm();
+          return;
+        }
+        const duplicate = userWordBank.some(w => w.id !== editingId && w.phrase.toLowerCase() === english.toLowerCase());
+        if (duplicate) {
+          showToast('Already Exists', `"${english}" already exists in your Word Bank.`);
+          return;
+        }
+        const existing = userWordBank[idx];
+        userWordBank[idx] = {
+          ...existing,
+          phrase: english,
+          phonetic: existing.phrase === english ? existing.phonetic : `/${english.toLowerCase()}/`,
+          category,
+          czech,
+          czenglishTrap: trap,
+          example
+        };
+        persistCustomWords();
+        updateBankCounts();
+        clearWordForm();
+        setVocabMode('list');
+        showToast('Word Updated', `Updated "${english}" in your Word Bank.`);
         return;
       }
 
@@ -3911,11 +4740,7 @@ I welcome your questions about training budgets.`
 
       persistCustomWords();
       updateBankCounts();
-
-      ['custom-word-english', 'custom-word-czech', 'custom-word-category', 'custom-word-trap', 'custom-word-example'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
+      clearWordForm();
 
       if (openFlashcards) {
         currentCardIdx = 0;
@@ -3928,7 +4753,18 @@ I welcome your questions about training budgets.`
 
     function renderCurrentFlashcard() {
       const activeBank = getFilteredWordBank();
-      if (!activeBank.length) return;
+      const emptyBox = document.getElementById('vocab-flashcard-empty');
+      const activeBox = document.getElementById('vocab-flashcard-active');
+
+      if (!activeBank.length) {
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        if (activeBox) activeBox.classList.add('hidden');
+        return;
+      }
+
+      if (emptyBox) emptyBox.classList.add('hidden');
+      if (activeBox) activeBox.classList.remove('hidden');
+
       if (currentCardIdx >= activeBank.length) currentCardIdx = 0;
       if (currentCardIdx < 0) currentCardIdx = activeBank.length - 1;
 
@@ -3963,41 +4799,192 @@ I welcome your questions about training budgets.`
       if (card) speakText(card.phrase);
     }
 
+    let quizSource = 'track'; // 'track' | 'wordbank'
+    let activeQuizPool = [];
     let currentQuizIdx = 0;
+    let quizScore = 0;
+    let quizQuestionAnswered = false;
+
+    function setQuizSource(source) {
+      quizSource = source === 'wordbank' ? 'wordbank' : 'track';
+      const trackBtn = document.getElementById('quiz-src-track');
+      const bankBtn = document.getElementById('quiz-src-wordbank');
+      if (trackBtn && bankBtn) {
+        if (quizSource === 'track') {
+          trackBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold transition';
+          bankBtn.className = 'px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200 font-medium transition';
+        } else {
+          bankBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold transition';
+          trackBtn.className = 'px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200 font-medium transition';
+        }
+      }
+      initQuizSession();
+    }
+
+    function buildWordBankQuizPool() {
+      const trackBank = getFilteredWordBank();
+      const distractorSource = trackBank.length >= 4 ? trackBank : userWordBank;
+      if (distractorSource.length < 4) return [];
+
+      const picked = shuffleArray(trackBank.length >= 4 ? trackBank : distractorSource).slice(0, 10);
+      return picked.map(item => {
+        const distractors = shuffleArray(
+          distractorSource.filter(other => other.id !== item.id && other.phrase.toLowerCase() !== item.phrase.toLowerCase())
+        ).slice(0, 3).map(d => d.phrase);
+
+        const rawOptions = [item.phrase, ...distractors];
+        const indexed = shuffleArray(rawOptions.map((text, i) => ({ text, isCorrect: i === 0 })));
+        return {
+          question: `Which executive phrase matches: "${item.czech}"?`,
+          options: indexed.map(o => o.text),
+          correctIdx: indexed.findIndex(o => o.isCorrect),
+          explanation: `"${item.phrase}" — Example: "${item.example}"`
+        };
+      });
+    }
+
+    function initQuizSession() {
+      currentQuizIdx = 0;
+      quizScore = 0;
+      quizQuestionAnswered = false;
+
+      if (quizSource === 'wordbank') {
+        activeQuizPool = buildWordBankQuizPool();
+        if (!activeQuizPool.length) {
+          showToast('Need More Words', 'Save at least 4 words in your Word Bank to generate a dynamic quiz.');
+          quizSource = 'track';
+          const trackBtn = document.getElementById('quiz-src-track');
+          const bankBtn = document.getElementById('quiz-src-wordbank');
+          if (trackBtn) trackBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-600 text-white font-semibold transition';
+          if (bankBtn) bankBtn.className = 'px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200 font-medium transition';
+        }
+      }
+
+      if (quizSource === 'track') {
+        const trackQuizzes = QUIZ_QUESTIONS.filter(q => q.track === currentIndustryTrack);
+        const basePool = trackQuizzes.length ? trackQuizzes : QUIZ_QUESTIONS;
+        activeQuizPool = shuffleArray(basePool).map(q => {
+          const indexed = shuffleArray(q.options.map((text, i) => ({ text, isCorrect: i === q.correctIdx })));
+          return {
+            question: q.question,
+            options: indexed.map(o => o.text),
+            correctIdx: indexed.findIndex(o => o.isCorrect),
+            explanation: q.explanation
+          };
+        });
+      }
+
+      const modeLabel = document.getElementById('quiz-mode-label');
+      if (modeLabel) {
+        modeLabel.innerText = quizSource === 'wordbank'
+          ? 'My Word Bank Recall Quiz'
+          : `${TRACK_META[currentIndustryTrack]?.label || 'Sector'} Recall Test`;
+      }
+      const subtitle = document.getElementById('quiz-subtitle');
+      if (subtitle) {
+        subtitle.innerText = quizSource === 'wordbank'
+          ? 'Match the Czech business meaning to the saved English phrase:'
+          : 'Choose the most natural executive phrasing:';
+      }
+
+      document.getElementById('quiz-active-panel')?.classList.remove('hidden');
+      document.getElementById('quiz-summary-panel')?.classList.add('hidden');
+      renderQuizQuestion();
+    }
+
     function renderQuizQuestion() {
-      const trackQuizzes = QUIZ_QUESTIONS.filter(q => q.track === currentIndustryTrack);
-      const pool = trackQuizzes.length ? trackQuizzes : QUIZ_QUESTIONS;
-      const q = pool[currentQuizIdx % pool.length];
-      document.getElementById('quiz-question-num').innerText = (currentQuizIdx % pool.length) + 1;
+      if (!activeQuizPool.length) return;
+      const q = activeQuizPool[currentQuizIdx];
+      quizQuestionAnswered = false;
+
+      document.getElementById('quiz-score').innerText = quizScore;
+      document.getElementById('quiz-question-num').innerText = currentQuizIdx + 1;
+      document.getElementById('quiz-question-total').innerText = activeQuizPool.length;
       document.getElementById('quiz-prompt').innerText = q.question;
       document.getElementById('quiz-feedback-box').classList.add('hidden');
       document.getElementById('quiz-next-btn').classList.add('hidden');
+      const nextLabel = document.getElementById('quiz-next-label');
+      if (nextLabel) {
+        nextLabel.innerText = (currentQuizIdx === activeQuizPool.length - 1) ? 'View Final Score' : 'Next Question';
+      }
 
       const container = document.getElementById('quiz-options-container');
       container.innerHTML = '';
       q.options.forEach((opt, idx) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'w-full text-left p-3.5 rounded-lg bg-slate-200/75 border border-slate-300 hover:border-teal-600 text-xs text-slate-900 transition';
-        btn.innerText = opt;
+        btn.textContent = opt;
         btn.onclick = () => checkQuizAnswer(idx, q);
         container.appendChild(btn);
       });
     }
 
     function checkQuizAnswer(selectedIdx, q) {
+      if (quizQuestionAnswered) return;
+      quizQuestionAnswered = true;
+
+      const container = document.getElementById('quiz-options-container');
+      const buttons = Array.from(container.querySelectorAll('button'));
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-teal-600');
+        if (idx === q.correctIdx) {
+          btn.classList.remove('bg-slate-200/75', 'border-slate-300', 'text-slate-900');
+          btn.classList.add('bg-teal-600', 'border-teal-700', 'text-white', 'font-semibold');
+        } else if (idx === selectedIdx) {
+          btn.classList.remove('bg-slate-200/75', 'border-slate-300', 'text-slate-900');
+          btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
       const fb = document.getElementById('quiz-feedback-box');
-      fb.classList.remove('hidden', 'bg-teal-500/15', 'border-teal-600/30', 'text-teal-950', 'bg-slate-200', 'border-slate-300', 'text-slate-800');
+      fb.classList.remove('hidden', 'bg-teal-500/15', 'border-teal-600/30', 'text-teal-950', 'bg-rose-50', 'border-rose-300', 'text-rose-950');
+      fb.innerHTML = '';
+      const strong = document.createElement('strong');
       if (selectedIdx === q.correctIdx) {
+        quizScore++;
+        document.getElementById('quiz-score').innerText = quizScore;
         fb.classList.add('bg-teal-500/15', 'border', 'border-teal-600/30', 'text-teal-950');
-        fb.innerHTML = `<strong>Correct:</strong> ${q.explanation}`;
+        strong.textContent = 'Correct: ';
       } else {
-        fb.classList.add('bg-slate-200', 'border', 'border-slate-300', 'text-slate-800');
-        fb.innerHTML = `<strong>Better Alternative:</strong> ${q.explanation}`;
+        fb.classList.add('bg-rose-50', 'border', 'border-rose-300', 'text-rose-950');
+        strong.textContent = 'Better Alternative: ';
       }
+      fb.appendChild(strong);
+      fb.appendChild(document.createTextNode(q.explanation));
+
       document.getElementById('quiz-next-btn').classList.remove('hidden');
     }
 
     function nextQuizQuestion() {
+      if (currentQuizIdx + 1 >= activeQuizPool.length) {
+        const total = activeQuizPool.length;
+        const pct = Math.round((quizScore / Math.max(1, total)) * 100);
+        if (quizSource === 'track') {
+          const prevBest = userProgress.quizBestByTrack[currentIndustryTrack] || 0;
+          if (pct > prevBest) {
+            userProgress.quizBestByTrack[currentIndustryTrack] = pct;
+            persistUserProgress();
+            updateDashboardStats();
+          }
+        }
+        document.getElementById('quiz-active-panel')?.classList.add('hidden');
+        document.getElementById('quiz-summary-panel')?.classList.remove('hidden');
+        document.getElementById('quiz-final-score').innerText = `${quizScore} / ${total} (${pct}%)`;
+        const sub = document.getElementById('quiz-summary-subtitle');
+        if (sub) {
+          sub.innerText = pct >= 80
+            ? 'Boardroom ready! Your executive phrasing is sharp and idiomatic.'
+            : pct >= 50
+              ? 'Solid foundation—review your missed collocations in Flashcards and try another round.'
+              : 'Good diagnostic baseline—flip through the sector Flashcards and retry to lock in C-suite idioms.';
+        }
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        return;
+      }
       currentQuizIdx++;
       renderQuizQuestion();
     }
@@ -4008,26 +4995,79 @@ I welcome your questions about training budgets.`
       if (!grid) return;
       grid.innerHTML = '';
 
-      getFilteredWordBank()
-        .filter(item =>
-          item.phrase.toLowerCase().includes(query) ||
-          item.czech.toLowerCase().includes(query) ||
-          item.category.toLowerCase().includes(query)
-        )
-        .forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5 shadow-sm';
-          div.innerHTML = `
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-teal-700">${item.category} • ${item.level}</span>
-              <button onclick="speakText('${item.phrase.replace(/'/g, "\\'")}')" class="text-slate-500 hover:text-teal-700"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
-            </div>
-            <div class="font-bold text-sm text-slate-900">${item.phrase}</div>
-            <div class="text-xs text-slate-800 font-medium">${item.czech}</div>
-            <div class="text-xs text-slate-600 italic">"${item.example}"</div>
-          `;
-          grid.appendChild(div);
-        });
+      const filtered = getFilteredWordBank().filter(item =>
+        item.phrase.toLowerCase().includes(query) ||
+        item.czech.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)
+      );
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'md:col-span-2 p-6 rounded-xl bg-slate-100 border border-dashed border-slate-300 text-center text-xs text-slate-600';
+        empty.textContent = query ? 'No saved terms match your search.' : 'Your Word Bank for this track is empty. Add a word or restore defaults.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5 shadow-sm';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2';
+
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'text-[11px] font-semibold text-teal-700';
+        metaSpan.textContent = `${item.category} • ${item.level}`;
+        topRow.appendChild(metaSpan);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center space-x-1.5 shrink-0';
+
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'p-1 rounded text-slate-500 hover:text-teal-700 hover:bg-slate-200 transition';
+        listenBtn.title = 'Listen';
+        listenBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>';
+        listenBtn.addEventListener('click', () => speakText(item.phrase));
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'p-1 rounded text-slate-500 hover:text-teal-700 hover:bg-slate-200 transition';
+        editBtn.title = 'Edit term';
+        editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
+        editBtn.addEventListener('click', () => editWordBankItem(item.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'p-1 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition';
+        delBtn.title = 'Delete term';
+        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', () => deleteWordBankItem(item.id));
+
+        actions.appendChild(listenBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        topRow.appendChild(actions);
+
+        const phraseEl = document.createElement('div');
+        phraseEl.className = 'font-bold text-sm text-slate-900';
+        phraseEl.textContent = item.phrase;
+
+        const czechEl = document.createElement('div');
+        czechEl.className = 'text-xs text-slate-800 font-medium';
+        czechEl.textContent = item.czech;
+
+        const exampleEl = document.createElement('div');
+        exampleEl.className = 'text-xs text-slate-600 italic';
+        exampleEl.textContent = `"${item.example}"`;
+
+        div.appendChild(topRow);
+        div.appendChild(phraseEl);
+        div.appendChild(czechEl);
+        div.appendChild(exampleEl);
+        grid.appendChild(div);
+      });
 
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
@@ -4056,41 +5096,43 @@ I welcome your questions about training budgets.`
         card.innerHTML = `
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-800">${mod.category}</span>
-              <span class="text-[11px] font-mono font-semibold text-slate-600">${mod.level}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-800">${escapeHtml(mod.category)}</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-600">${escapeHtml(mod.level)}</span>
             </div>
-            <h3 class="text-base font-bold text-slate-900">${mod.title}</h3>
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(mod.title)}</h3>
             <div class="p-2.5 rounded-lg bg-slate-200 border border-slate-300 font-mono text-xs font-semibold text-teal-900">
-              ${mod.formula}
+              ${escapeHtml(mod.formula)}
             </div>
-            <p class="text-xs text-slate-800 leading-relaxed">${mod.czech}</p>
+            <p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(mod.czech)}</p>
             <div class="p-2.5 rounded-lg bg-slate-200/75 border border-slate-300 text-xs text-slate-700">
-              <strong class="text-slate-900">Trap:</strong> ${mod.trap}
+              <strong class="text-slate-900">Trap:</strong> ${escapeHtml(mod.trap)}
             </div>
             <div class="p-3 rounded-lg bg-teal-500/10 border border-teal-600/25 text-xs text-slate-900 flex items-start justify-between gap-2">
-              <span class="italic">"${mod.example}"</span>
-              <button onclick="speakText('${mod.example.replace(/'/g, "\\'")}')" class="shrink-0 p-1.5 rounded bg-slate-200 hover:bg-teal-600 hover:text-white text-teal-700 transition" title="Listen">
+              <span class="italic">"${escapeHtml(mod.example)}"</span>
+              <button type="button" class="grammar-listen-btn shrink-0 p-1.5 rounded bg-slate-200 hover:bg-teal-600 hover:text-white text-teal-700 transition" title="Listen">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
             <div class="pt-2 border-t border-slate-200 space-y-1.5">
-              <div class="text-[11px] font-semibold text-slate-700">${mod.drillQuestion}</div>
+              <div class="text-[11px] font-semibold text-slate-700">${escapeHtml(mod.drillQuestion)}</div>
               <div class="space-y-1">
                 ${mod.drillOptions.map((opt, i) => `
-                  <button onclick="checkGrammarDrill(this, ${i === mod.drillCorrect})" class="w-full text-left p-2 rounded-lg bg-slate-200/75 hover:border-teal-600 border border-slate-300 text-[11px] text-slate-900 transition">
-                    ${opt}
+                  <button type="button" onclick="checkGrammarDrill(this, ${i === mod.drillCorrect})" class="w-full text-left p-2 rounded-lg bg-slate-200/75 hover:border-teal-600 border border-slate-300 text-[11px] text-slate-900 transition">
+                    ${escapeHtml(opt)}
                   </button>
                 `).join('')}
               </div>
             </div>
           </div>
           <div class="pt-2">
-            <button onclick="saveGrammarToWordBank('${mod.id}')" class="w-full py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
+            <button type="button" class="grammar-save-btn w-full py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
               <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
               <span>Add Grammar Point to Word Bank</span>
             </button>
           </div>
         `;
+        card.querySelector('.grammar-listen-btn')?.addEventListener('click', () => speakText(mod.example));
+        card.querySelector('.grammar-save-btn')?.addEventListener('click', () => saveGrammarToWordBank(mod.id));
         grid.appendChild(card);
       });
 
@@ -4172,15 +5214,33 @@ I welcome your questions about training budgets.`
       const chat = document.getElementById('chat-messages');
       const wrap = document.createElement('div');
       wrap.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
-      wrap.innerHTML = `
-        <div class="max-w-[82%] rounded-2xl p-3.5 ${sender === 'user' ? 'bg-teal-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-900 shadow-sm'} space-y-1">
-          <div class="flex items-center justify-between gap-3 text-[11px] ${sender === 'user' ? 'text-teal-100' : 'text-slate-600'} font-semibold">
-            <span>${name}</span>
-            ${sender === 'ai' ? `<button onclick="speakText('${text.replace(/'/g, "\\'")}')" class="text-teal-700 hover:underline">Listen</button>` : ''}
-          </div>
-          <p class="leading-relaxed">${text}</p>
-        </div>
-      `;
+
+      const bubble = document.createElement('div');
+      bubble.className = `max-w-[82%] rounded-2xl p-3.5 ${sender === 'user' ? 'bg-teal-600 text-white' : 'bg-slate-100 border border-slate-300 text-slate-900 shadow-sm'} space-y-1`;
+
+      const header = document.createElement('div');
+      header.className = `flex items-center justify-between gap-3 text-[11px] ${sender === 'user' ? 'text-teal-100' : 'text-slate-600'} font-semibold`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = name;
+      header.appendChild(nameSpan);
+
+      if (sender === 'ai') {
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'text-teal-700 hover:underline';
+        listenBtn.textContent = 'Listen';
+        listenBtn.addEventListener('click', () => speakText(text));
+        header.appendChild(listenBtn);
+      }
+
+      const bodyP = document.createElement('p');
+      bodyP.className = 'leading-relaxed whitespace-pre-wrap';
+      bodyP.textContent = text;
+
+      bubble.appendChild(header);
+      bubble.appendChild(bodyP);
+      wrap.appendChild(bubble);
       chat.appendChild(wrap);
       chat.scrollTop = chat.scrollHeight;
     }
@@ -4204,6 +5264,7 @@ I welcome your questions about training budgets.`
 
       const key = document.getElementById('scenario-select').value;
       const sc = getScenarioByKey(key);
+      if (!sc) return;
       const isB1 = currentGlobalLevel === 'B1';
 
       const customFollowUps = sc.customFollowUp ? [sc.customFollowUp] : [];
@@ -4239,7 +5300,7 @@ I welcome your questions about training budgets.`
       }
 
       roleplayRecognition = new SpeechRecognition();
-      roleplayRecognition.lang = 'en-US';
+      roleplayRecognition.lang = audioAccent;
       roleplayRecognition.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
         document.getElementById('roleplay-input').value = transcript;
@@ -4305,7 +5366,7 @@ I welcome your questions about training budgets.`
         prompterContent.innerHTML = text
           .split(/\n\s*\n/)
           .filter(Boolean)
-          .map(p => `<p>${p.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+          .map(p => `<p>${escapeHtml(p)}</p>`)
           .join('');
       }
     }
@@ -4472,9 +5533,34 @@ I welcome your questions about training budgets.`
     /* ========================================================
        7C. CORPORATE DEMO INQUIRY MODAL
        ======================================================== */
+    function setDemoStatus(type, message) {
+      const box = document.getElementById('demo-status-box');
+      if (!box) return;
+      if (!message) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      box.className = 'p-3 rounded-lg text-xs border';
+      if (type === 'success') {
+        box.classList.add('bg-teal-500/15', 'border-teal-600/30', 'text-teal-950');
+      } else if (type === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+      } else {
+        box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+      }
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
     function openDemoInquiryModal() {
       const modal = document.getElementById('demo-modal');
+      const hasBookingUrl = Boolean((APP_CONFIG.bookingUrl || '').trim() && /^https?:\/\//i.test(APP_CONFIG.bookingUrl.trim()));
+      document.getElementById('demo-booking-banner')?.classList.toggle('hidden', !hasBookingUrl);
+      document.getElementById('demo-booking-divider')?.classList.toggle('hidden', !hasBookingUrl);
+      setDemoStatus(null, '');
       if (modal) modal.classList.remove('hidden');
+      document.getElementById('demo-name')?.focus();
     }
 
     function closeDemoInquiryModal() {
@@ -4482,19 +5568,173 @@ I welcome your questions about training budgets.`
       if (modal) modal.classList.add('hidden');
     }
 
-    function submitDemoInquiry() {
-      const name = (document.getElementById('demo-name')?.value || '').trim() || 'Corporate Leader';
-      const company = (document.getElementById('demo-company')?.value || '').trim() || 'Czech Enterprise Team';
-      const subject = encodeURIComponent(`ExecuSpeak Corporate Demo Request — ${company}`);
-      const body = encodeURIComponent(`Hello,\n\nI would like to schedule a 20-minute demo of ExecuSpeak for our team.\n\nName & Role: ${name}\nCompany & Team Size: ${company}\nPreferred Sector Track: ${TRACK_META[currentIndustryTrack]?.label || 'Corporate'}\n\nBest regards,\n${name}`);
-      closeDemoInquiryModal();
-      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    function openBookingCalendar() {
+      const url = (APP_CONFIG.bookingUrl || '').trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        setDemoStatus('success', 'Booking calendar opened in a new tab.');
+      } else {
+        setDemoStatus('info', 'Direct calendar booking link is not configured yet (set APP_CONFIG.bookingUrl). Please submit the written inquiry form below.');
+        document.getElementById('demo-name')?.focus();
+      }
+    }
+
+    function buildDemoInquiryPayload() {
+      const name = (document.getElementById('demo-name')?.value || '').trim();
+      const email = (document.getElementById('demo-email')?.value || '').trim();
+      const company = (document.getElementById('demo-company')?.value || '').trim();
+      const notes = (document.getElementById('demo-notes')?.value || '').trim();
+      const trackLabel = TRACK_META[currentIndustryTrack]?.label || 'Corporate';
+      const subject = `ExecuSpeak Corporate Demo Request — ${company || 'Enterprise Team'}`;
+      const bodyLines = [
+        'Hello,',
+        '',
+        'I would like to schedule a 20-minute demo of ExecuSpeak for our team.',
+        '',
+        `Name & Role: ${name || 'Not provided'}`,
+        `Work Email: ${email || 'Not provided'}`,
+        `Company & Team Size: ${company || 'Not provided'}`,
+        `Preferred Sector Track: ${trackLabel}`,
+        notes ? `Goals / Focus Areas: ${notes}` : null,
+        '',
+        `Best regards,`,
+        name || 'Corporate Leader'
+      ].filter(line => line !== null);
+
+      return { name, email, company, notes, trackLabel, subject, body: bodyLines.join('\n') };
+    }
+
+    async function copyDemoInquiryText() {
+      const payload = buildDemoInquiryPayload();
+      const recipientLine = APP_CONFIG.contactEmail ? `To: ${APP_CONFIG.contactEmail}\n` : '';
+      const fullText = `${recipientLine}Subject: ${payload.subject}\n\n${payload.body}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fullText);
+          setDemoStatus('success', 'Inquiry copied to clipboard. You can paste it directly into your email client.');
+          showToast('Copied to Clipboard', 'Demo inquiry text is ready to paste.');
+        } else {
+          setDemoStatus('info', 'Clipboard access is unavailable in this browser—please copy your details manually.');
+        }
+      } catch (err) {
+        setDemoStatus('info', 'Could not copy automatically—please select and copy your details manually.');
+      }
+    }
+
+    async function submitDemoInquiry(event) {
+      if (event) event.preventDefault();
+      const payload = buildDemoInquiryPayload();
+
+      if (!payload.name || !payload.email || !payload.company) {
+        setDemoStatus('error', 'Please complete your Name & Role, Work Email, and Company & Team Size.');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(payload.email)) {
+        setDemoStatus('error', 'Please enter a valid work email address.');
+        return;
+      }
+
+      const endpoint = (APP_CONFIG.formEndpoint || '').trim();
+      const contactEmail = (APP_CONFIG.contactEmail || '').trim();
+
+      // 1. Preferred: direct HTTP form endpoint (Formspree / Web3Forms / custom API)
+      if (endpoint && /^https?:\/\//i.test(endpoint)) {
+        const submitBtn = document.getElementById('demo-submit-btn');
+        const submitLabel = document.getElementById('demo-submit-label');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.innerText = 'Sending...';
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name: payload.name,
+              email: payload.email,
+              company: payload.company,
+              notes: payload.notes,
+              track: payload.trackLabel,
+              subject: payload.subject
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          setDemoStatus('success', 'Thank you! Your corporate demo inquiry has been sent. We will respond within 1 business day.');
+          document.getElementById('demo-inquiry-form')?.reset();
+          showToast('Inquiry Sent', 'We received your corporate demo request.');
+        } catch (err) {
+          setDemoStatus('error', 'Could not submit online right now. Please click "Copy Text" to send via email instead.');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.innerText = 'Send Inquiry';
+        }
+        return;
+      }
+
+      // 2. Fallback: addressed mailto link when contactEmail is configured
+      if (contactEmail && emailRegex.test(contactEmail)) {
+        const mailtoUrl = `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
+        window.location.href = mailtoUrl;
+        setDemoStatus('success', `Opened your email draft addressed to ${contactEmail}. If your mail client did not open, click "Copy Text".`);
+        return;
+      }
+
+      // 3. Safe fallback when neither endpoint nor contactEmail is configured yet (never opens blank mailto:?)
+      await copyDemoInquiryText();
+      setDemoStatus('info', 'No email recipient or form endpoint is configured yet (set APP_CONFIG.contactEmail, APP_CONFIG.formEndpoint, or APP_CONFIG.bookingUrl). Your inquiry text has been copied to the clipboard.');
     }
 
     /* ========================================================
        7D. CUSTOM SCENARIO BUILDER & PRACTICE STUDIO
        ======================================================== */
+    function clearCustomScenarioForm() {
+      ['editing-scenario-id', 'custom-title', 'custom-partner-name', 'custom-partner-role', 'custom-opening', 'custom-followup', 'custom-tip', 'custom-pitch-script'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const heading = document.getElementById('custom-form-heading');
+      if (heading) heading.innerText = 'Create New Custom Drill';
+      const primaryLabel = document.getElementById('custom-save-primary-label');
+      if (primaryLabel) primaryLabel.innerText = 'Save & Practice Now';
+      const secondaryBtn = document.getElementById('custom-save-secondary-btn');
+      if (secondaryBtn) secondaryBtn.classList.remove('hidden');
+      const cancelBtn = document.getElementById('custom-cancel-edit-btn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function cancelCustomScenarioEdit() {
+      clearCustomScenarioForm();
+    }
+
+    function editCustomScenario(id) {
+      const item = customScenarios.find(c => c.id === id);
+      if (!item) return;
+
+      document.getElementById('editing-scenario-id').value = item.id;
+      document.getElementById('custom-title').value = item.title || '';
+      document.getElementById('custom-partner-name').value = item.name || '';
+      document.getElementById('custom-partner-role').value = item.role || '';
+      document.getElementById('custom-opening').value = item.initialMessage || '';
+      document.getElementById('custom-followup').value = item.customFollowUp || '';
+      document.getElementById('custom-tip').value = item.czechTip || '';
+      document.getElementById('custom-pitch-script').value = item.pitchScript || '';
+
+      const heading = document.getElementById('custom-form-heading');
+      if (heading) heading.innerText = 'Edit Custom Drill';
+      const primaryLabel = document.getElementById('custom-save-primary-label');
+      if (primaryLabel) primaryLabel.innerText = 'Update & Practice';
+      const secondaryBtn = document.getElementById('custom-save-secondary-btn');
+      if (secondaryBtn) secondaryBtn.innerText = 'Save Changes';
+      const cancelBtn = document.getElementById('custom-cancel-edit-btn');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+      document.getElementById('custom-title')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function saveCustomScenario(launchImmediately) {
+      const editingId = (document.getElementById('editing-scenario-id')?.value || '').trim();
       const title = (document.getElementById('custom-title')?.value || '').trim();
       const name = (document.getElementById('custom-partner-name')?.value || '').trim();
       const role = (document.getElementById('custom-partner-role')?.value || '').trim() || 'Executive Counterpart';
@@ -4509,10 +5749,10 @@ I welcome your questions about training budgets.`
       }
 
       const initials = name.split(/\s+/).map(p => p[0]?.toUpperCase() || '').slice(0, 2).join('') || 'CS';
-      const newId = 'custom_' + Date.now();
+      const targetId = editingId || ('custom_' + Date.now());
 
       const entry = {
-        id: newId,
+        id: targetId,
         title,
         name,
         role,
@@ -4523,20 +5763,29 @@ I welcome your questions about training budgets.`
         pitchScript: pitchScript || `The objective of today's discussion with ${name} is to align on ${title}.\n\nTo put our position into perspective, we have structured a clear proposal that protects quality, timeline, and mutual profitability.\n\nI welcome your questions on the next steps.`
       };
 
-      customScenarios.unshift(entry);
+      if (editingId) {
+        const idx = customScenarios.findIndex(c => c.id === editingId);
+        if (idx !== -1) {
+          customScenarios[idx] = entry;
+        } else {
+          customScenarios.unshift(entry);
+        }
+      } else {
+        customScenarios.unshift(entry);
+      }
+
       persistCustomScenarios();
       populateTrackDropdowns();
       renderCustomScenariosList();
-
-      ['custom-title', 'custom-partner-name', 'custom-partner-role', 'custom-opening', 'custom-followup', 'custom-tip', 'custom-pitch-script'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
+      updateDashboardStats();
+      clearCustomScenarioForm();
+      const secondaryBtn = document.getElementById('custom-save-secondary-btn');
+      if (secondaryBtn) secondaryBtn.innerText = 'Save to List';
 
       if (launchImmediately) {
-        launchCustomScenario(newId, 'roleplay');
+        launchCustomScenario(targetId, 'roleplay');
       } else {
-        showToast('Scenario Saved', `"${title}" is now available in your Simulator & Prompter dropdowns.`);
+        showToast(editingId ? 'Scenario Updated' : 'Scenario Saved', `"${title}" is ready in your Simulator & Prompter dropdowns.`);
       }
     }
 
@@ -4553,18 +5802,30 @@ I welcome your questions about training budgets.`
     }
 
     function deleteCustomScenario(id) {
+      const item = customScenarios.find(c => c.id === id);
+      if (!item) return;
+      if (!window.confirm(`Delete custom scenario "${item.title}"?`)) return;
+
+      if (document.getElementById('editing-scenario-id')?.value === id) {
+        clearCustomScenarioForm();
+      }
       customScenarios = customScenarios.filter(c => c.id !== id);
       persistCustomScenarios();
       populateTrackDropdowns();
       renderCustomScenariosList();
+      updateDashboardStats();
       showToast('Scenario Removed', 'Custom scenario deleted from your browser.');
     }
 
     function clearAllCustomScenarios() {
+      if (!customScenarios.length) return;
+      if (!window.confirm('Delete all your saved custom scenarios? This cannot be undone.')) return;
+      clearCustomScenarioForm();
       customScenarios = [];
       persistCustomScenarios();
       populateTrackDropdowns();
       renderCustomScenariosList();
+      updateDashboardStats();
       showToast('Cleared', 'All custom scenarios removed.');
     }
 
@@ -4573,6 +5834,8 @@ I welcome your questions about training budgets.`
       const countEl = document.getElementById('custom-scenarios-count');
       if (countEl) countEl.innerText = customScenarios.length;
       if (!container) return;
+
+      container.innerHTML = '';
 
       if (!customScenarios.length) {
         container.innerHTML = `
@@ -4586,30 +5849,75 @@ I welcome your questions about training budgets.`
         return;
       }
 
-      container.innerHTML = customScenarios.map(item => `
-        <div class="p-4 rounded-xl bg-slate-200/75 border border-slate-300 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-sm font-bold text-slate-900">${item.title}</div>
-              <div class="text-[11px] font-semibold text-teal-700">${item.name} &bull; ${item.role}</div>
-            </div>
-            <button onclick="deleteCustomScenario('${item.id}')" class="text-slate-400 hover:text-slate-800 p-1" title="Delete">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-          <p class="text-xs text-slate-700 italic">"${item.initialMessage}"</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="launchCustomScenario('${item.id}', 'roleplay')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1 transition">
-              <i data-lucide="mic" class="w-3 h-3"></i>
-              <span>Practice in Simulator</span>
-            </button>
-            <button onclick="launchCustomScenario('${item.id}', 'teleprompter')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-300/70 border border-slate-300 text-slate-800 text-xs font-semibold flex items-center space-x-1 transition">
-              <i data-lucide="presentation" class="w-3 h-3 text-teal-700"></i>
-              <span>Rehearse in Prompter</span>
-            </button>
-          </div>
-        </div>
-      `).join('');
+      customScenarios.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-slate-200/75 border border-slate-300 space-y-2.5';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-2';
+
+        const info = document.createElement('div');
+        const titleEl = document.createElement('div');
+        titleEl.className = 'text-sm font-bold text-slate-900';
+        titleEl.textContent = item.title;
+
+        const roleEl = document.createElement('div');
+        roleEl.className = 'text-[11px] font-semibold text-teal-700';
+        roleEl.textContent = `${item.name} • ${item.role}`;
+
+        info.appendChild(titleEl);
+        info.appendChild(roleEl);
+
+        const iconActions = document.createElement('div');
+        iconActions.className = 'flex items-center space-x-1 shrink-0';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'text-slate-500 hover:text-teal-700 p-1 rounded hover:bg-slate-300/60 transition';
+        editBtn.title = 'Edit scenario';
+        editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
+        editBtn.addEventListener('click', () => editCustomScenario(item.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-slate-400 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition';
+        delBtn.title = 'Delete scenario';
+        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', () => deleteCustomScenario(item.id));
+
+        iconActions.appendChild(editBtn);
+        iconActions.appendChild(delBtn);
+
+        header.appendChild(info);
+        header.appendChild(iconActions);
+
+        const msgP = document.createElement('p');
+        msgP.className = 'text-xs text-slate-700 italic';
+        msgP.textContent = `"${item.initialMessage}"`;
+
+        const btnRow = document.createElement('div');
+        btnRow.className = 'flex flex-wrap gap-2 pt-1';
+
+        const simBtn = document.createElement('button');
+        simBtn.type = 'button';
+        simBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center space-x-1 transition';
+        simBtn.innerHTML = '<i data-lucide="mic" class="w-3 h-3"></i><span>Practice in Simulator</span>';
+        simBtn.addEventListener('click', () => launchCustomScenario(item.id, 'roleplay'));
+
+        const promptBtn = document.createElement('button');
+        promptBtn.type = 'button';
+        promptBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-300/70 border border-slate-300 text-slate-800 text-xs font-semibold flex items-center space-x-1 transition';
+        promptBtn.innerHTML = '<i data-lucide="presentation" class="w-3 h-3 text-teal-700"></i><span>Rehearse in Prompter</span>';
+        promptBtn.addEventListener('click', () => launchCustomScenario(item.id, 'teleprompter'));
+
+        btnRow.appendChild(simBtn);
+        btnRow.appendChild(promptBtn);
+
+        card.appendChild(header);
+        card.appendChild(msgP);
+        card.appendChild(btnRow);
+        container.appendChild(card);
+      });
 
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
@@ -4641,14 +5949,25 @@ I welcome your questions about training budgets.`
     window.addEventListener('DOMContentLoaded', () => {
       const lvlSel = document.getElementById('global-level-select');
       if (lvlSel) lvlSel.value = currentGlobalLevel;
-      changeIndustryTrack(currentIndustryTrack);
+      const accentSel = document.getElementById('audio-accent-select');
+      if (accentSel) accentSel.value = audioAccent;
+
+      changeIndustryTrack(currentIndustryTrack, true);
       renderGrammarModules();
       renderCustomScenariosList();
+      updateDashboardStats();
 
       const pitchEditor = document.getElementById('pitch-text-editor');
       if (pitchEditor) {
         pitchEditor.addEventListener('input', calculatePrompterMetrics);
       }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDemoInquiryModal();
+          hideSelectionPopover();
+        }
+      });
 
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
